@@ -10,7 +10,7 @@ const {
 
 // =========================================================================== CONTENT
 
-const LAST_UPDATED = "16 November 2026";
+const LAST_UPDATED = "17 November 2026";
 const LATEST_COMMIT = "b6a1b61 Remove the air-quality assistant for now (postponed)";
 
 const AT_A_GLANCE = [
