@@ -610,6 +610,14 @@ def main():
     summary.to_csv(out / "multiwindow_summary.csv", index=False)
     seed_runs.to_csv(out / "lstm_seed_runs.csv", index=False)
     preds.to_csv(out / "forecasts.csv", index=False)
+    old_path = out / "leaderboard.json"
+    if old_path.exists():   # a team's manual choice survives a rerun of the comparison
+        old = json.loads(old_path.read_text(encoding="utf-8")).get("cities", {})
+        for city, c in board["cities"].items():
+            manual = old.get(city, {}).get("multi_window", {}).get("manual_choice")
+            if manual:
+                c["multi_window"]["manual_choice"] = manual
+                print(f"Kept the manual choice for {city}: {manual['model']} ({manual['reason']})")
     (out / "leaderboard.json").write_text(json.dumps(board, indent=2, allow_nan=False), encoding="utf-8")
     for city, df in data.items():
         final = preds[(preds["city"] == city) & (preds["window"] == 0)].reset_index(drop=True)

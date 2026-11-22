@@ -101,7 +101,9 @@ function SummaryTiles({ board, city, target }: { board: ForecastLeaderboard; cit
   const base = c.ranking.find((r) => r.model === c.best_baseline)!;
   const gain = c.best_model_beats_baseline ? (1 - dep.mean_rmse / base.mean_rmse) * 100 : 0;
   const tiles = [
-    { label: "Deployed model", value: c.deployed_model, sub: c.best_model_beats_baseline ? FAMILY[c.deployed_model] ?? "Model" : "No model beat the baseline, so the baseline is used" },
+    { label: "Deployed model", value: c.deployed_model,
+      sub: c.manual_choice ? `${FAMILY[c.deployed_model] ?? "Model"} · chosen by the team; lowest error: ${c.best_model}`
+        : c.best_model_beats_baseline ? FAMILY[c.deployed_model] ?? "Model" : "No model beat the baseline, so the baseline is used" },
     { label: "Mean RMSE", value: f(dep.mean_rmse), sub: `± ${f(dep.std_rmse)} across windows${UNIT[target] ? ` ·${UNIT[target]}` : ""}`, mono: true },
     { label: "Better than naive forecast", value: c.best_model_beats_baseline ? `${gain.toFixed(0)}%` : "–", sub: `vs ${c.best_baseline} (RMSE ${f(base.mean_rmse)})`, mono: true },
     { label: "Mean absolute % error", value: `${f(dep.mean_mape)}%`, sub: `MAE ${f(dep.mean_mae)}${UNIT[target]}`, mono: true },

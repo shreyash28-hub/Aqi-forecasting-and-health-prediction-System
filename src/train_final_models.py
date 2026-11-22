@@ -27,7 +27,7 @@ import time
 import numpy as np
 
 from src.data_loader import TARGETS
-from src.model_store import SOURCES, SUPPORTED, fit_and_save, load_forecaster, write_registry
+from src.model_store import SOURCES, SUPPORTED, deployed_choice, fit_and_save, load_forecaster, write_registry
 from src.preprocessing import TEST_DAYS
 from src.run_forecasting import load_data, load_profiles, out_dir
 
@@ -51,12 +51,8 @@ def main():
         mw = board["cities"][city]["multi_window"]
         if args.model:
             model_name, selection = args.model, "manual override"
-        elif mw["best_model_beats_baseline"]:
-            model_name, selection = mw["best_model"], "lowest mean RMSE over multi-window evaluation"
         else:
-            model_name = mw["best_baseline"]
-            selection = (f"naive baseline: best model ({mw['best_model']}) did not beat it on mean RMSE "
-                         "over the multi-window evaluation")
+            model_name, selection = deployed_choice(mw)   # honours a manual_choice in the leaderboard
         row = next((r for r in mw["ranking"] if r["model"] == model_name), {})
         eval_info = {"selection": selection,
                      "n_windows": board["n_windows"], "horizon_days": board["horizon_days"],

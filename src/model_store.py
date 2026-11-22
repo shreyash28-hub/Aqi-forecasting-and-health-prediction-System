@@ -210,6 +210,22 @@ def fit_and_save(city: str, model_name: str, series: pd.DataFrame, eval_info: di
     return meta, Forecaster(city, model_name, meta, fitted)
 
 
+def deployed_choice(mw: dict) -> tuple[str, str]:
+    """``(model, reason)`` to deploy for one city, from its leaderboard ``multi_window`` entry.
+
+    A ``manual_choice`` ({"model", "reason"}) set by the team wins over the ranking (for example
+    an instructor's preference); the ranking itself is left untouched so the comparison stays
+    visible. Otherwise: the lowest mean RMSE if it beats the best naive baseline, else that baseline.
+    """
+    manual = mw.get("manual_choice")
+    if manual:
+        return manual["model"], f"manual choice: {manual['reason']}"
+    if mw["best_model_beats_baseline"]:
+        return mw["best_model"], "lowest mean RMSE over multi-window evaluation"
+    return mw["best_baseline"], (f"naive baseline: best model ({mw['best_model']}) did not beat it on mean "
+                                 "RMSE over the multi-window evaluation")
+
+
 def write_registry(metas: list[dict], target: str = "AQI", source: str = "history"):
     path = registry_path(target, source)
     registry = {"task": f"{TARGETS[target]}_forecast", "target": target, "source": source,

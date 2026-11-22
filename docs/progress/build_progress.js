@@ -10,7 +10,7 @@ const {
 
 // =========================================================================== CONTENT
 
-const LAST_UPDATED = "17 November 2026";
+const LAST_UPDATED = "21 November 2026";
 const LATEST_COMMIT = "b6a1b61 Remove the air-quality assistant for now (postponed)";
 
 const AT_A_GLANCE = [
@@ -259,6 +259,7 @@ const IMPROVEMENTS = [
 
 const CHANGE_LOG = [
   // newest first: [date, summary]
+  ["22 Nov 2026", "Delhi's live AQI forecast switched to SARIMA on the instructor's recommendation (it is the best Delhi model on the 2015-2020 data; on the live data XGBoost has slightly lower error). The Models page shows it as the team's choice, and the nightly refresh keeps it."],
   ["16 Nov 2026", "Site looked down after idle periods (the free API server sleeps): it is now pinged every 10 minutes to stay awake, and the site retries and shows a \"starting\" notice instead of empty boxes while it wakes."],
   ["16 Nov 2026", "Final project report written on the university's mini-project template (docs/Airware_Mini_Project_Report.docx and .pdf, 23 pages): literature review of 12 papers, use-case, class and ER diagrams, screenshots of the live site, pseudo code, source excerpts, and the classical vs machine-learning comparison; team and mentor details filled in."],
   ["16 Nov 2026", "Nine more live models switched after the winter-inclusive comparison (four old choices lost to the naive forecast in winter); four near-ties kept until a second winter is available. Forecast consistency rule refined."],

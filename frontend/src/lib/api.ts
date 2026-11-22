@@ -101,6 +101,8 @@ export interface ForecastLeaderboard {
   generated_at: string;
   cities: Record<string, {
     deployed_model: string;
+    /** Set when the team picked the model over the ranking (the ranking itself is unchanged). */
+    manual_choice?: { model: string; reason: string } | null;
     best_model: string;
     best_model_beats_baseline: boolean;
     best_baseline: string;

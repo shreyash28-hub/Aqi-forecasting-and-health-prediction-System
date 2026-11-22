@@ -23,7 +23,7 @@ from src.data_loader import PROJECT_ROOT, TARGETS
 from src.health.data import CATEGORIES, PERSON_NUMERIC, load_health_dataset, score_to_level
 from src.health.store import HealthRiskPredictor, load_health_predictor
 from src.forecast_export import EXPORT_PATH, load_export
-from src.model_store import Forecaster, load_forecaster, registry_path, saved_cities
+from src.model_store import Forecaster, deployed_choice, load_forecaster, registry_path, saved_cities
 from src.nowcast import NOWCAST_PATH, apply_signals, load_signals, stale_pollutants
 from src.preprocessing import TEST_DAYS
 
@@ -373,8 +373,9 @@ def forecast_leaderboard(target: str, source: str = "history") -> dict:
     cities = {}
     for city, c in board["cities"].items():
         mw = c["multi_window"]
-        deployed = mw["best_model"] if mw["best_model_beats_baseline"] else mw["best_baseline"]
-        cities[city] = {"deployed_model": deployed, "best_model": mw["best_model"],
+        deployed, _ = deployed_choice(mw)
+        cities[city] = {"deployed_model": deployed, "manual_choice": mw.get("manual_choice"),
+                        "best_model": mw["best_model"],
                         "best_model_beats_baseline": mw["best_model_beats_baseline"],
                         "best_baseline": mw["best_baseline"], "windows": mw["windows"],
                         "ranking": mw["ranking"]}

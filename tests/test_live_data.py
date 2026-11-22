@@ -183,3 +183,12 @@ def test_summary_ignores_candidates_missing_windows():
     assert s.iloc[0]["model"] == "Model"              # complete candidates rank first
     assert s.iloc[0]["best_baseline_mean_rmse"] == 47.5   # Naive's mean, not Annual naive's easy-window 10.0
     assert bool(s.set_index("model").loc["Annual naive", "incomplete"])
+
+
+def test_manual_choice_overrides_the_ranking_but_not_the_baseline_rule():
+    from src.model_store import deployed_choice
+    mw = {"best_model": "XGBoost", "best_model_beats_baseline": True, "best_baseline": "Naive (last value)"}
+    assert deployed_choice(mw)[0] == "XGBoost"
+    assert deployed_choice({**mw, "best_model_beats_baseline": False})[0] == "Naive (last value)"
+    model, reason = deployed_choice({**mw, "manual_choice": {"model": "SARIMA", "reason": "instructor"}})
+    assert model == "SARIMA" and reason.startswith("manual choice")
