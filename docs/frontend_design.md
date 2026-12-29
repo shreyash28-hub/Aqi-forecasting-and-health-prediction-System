@@ -153,9 +153,6 @@ laptop layout.
 9. **Closing call to action** on a teal band, and a **footer** (product, learn and account
    links, plus the disclaimer).
 
-Open question: whether to mention the course project (team, institute, guide). Left out
-for now so it reads as a product.
-
 ## Dashboard / Overview page (approved)
 
 1. **Page head:** "<City> air quality forecast", plus issued date, model used, and source

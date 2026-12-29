@@ -1071,7 +1071,7 @@
         "manual_choice": {
           "model": "SARIMA",
           "set_on": "2026-11-22",
-          "reason": "instructor's recommendation (SARIMA is the best Delhi model on the 2015-2020 data); on the live windows it ties ARIMA and is about 5% behind XGBoost"
+          "reason": "SARIMA is the best Delhi model on the 2015-2020 data; on the live windows it ties ARIMA and is about 5% behind XGBoost"
         }
       },
       "failed": []

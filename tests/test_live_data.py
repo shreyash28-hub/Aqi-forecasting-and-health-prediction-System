@@ -190,5 +190,5 @@ def test_manual_choice_overrides_the_ranking_but_not_the_baseline_rule():
     mw = {"best_model": "XGBoost", "best_model_beats_baseline": True, "best_baseline": "Naive (last value)"}
     assert deployed_choice(mw)[0] == "XGBoost"
     assert deployed_choice({**mw, "best_model_beats_baseline": False})[0] == "Naive (last value)"
-    model, reason = deployed_choice({**mw, "manual_choice": {"model": "SARIMA", "reason": "instructor"}})
+    model, reason = deployed_choice({**mw, "manual_choice": {"model": "SARIMA", "reason": "team choice"}})
     assert model == "SARIMA" and reason.startswith("manual choice")

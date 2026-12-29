@@ -1,4 +1,4 @@
-# Phase 2 tables
+# Classical model tables
 
 ## Preprocessing
 

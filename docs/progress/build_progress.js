@@ -10,8 +10,8 @@ const {
 
 // =========================================================================== CONTENT
 
-const LAST_UPDATED = "21 November 2026";
-const LATEST_COMMIT = "b6a1b61 Remove the air-quality assistant for now (postponed)";
+const LAST_UPDATED = "29 December 2026";
+const LATEST_COMMIT = "86bba18 Set Delhi's live AQI model to SARIMA as a recorded team choice";
 
 const AT_A_GLANCE = [
   // [area, status, note]
@@ -34,9 +34,6 @@ const AT_A_GLANCE = [
   ["Live data: automatic daily refresh", "Done", "GitHub Actions job runs daily at 02:37 IST (backup run 04:37 IST); the live API downloads the new bundle by itself"],
   ["Air-quality assistant", "Postponed", "Taken out of the site for now; to be rebuilt later"],
   ["Deployment", "Done", "Live site on Vercel, API on Render (free plan); daily models and hourly readings update by themselves"],
-  ["Project report (4 evaluation criteria)", "Done", "15-page Word report in docs/Project_Report.docx; fill in title-page details"],
-  ["Course mid-sem submission (Phase 2)", "Complete", "Completed: 8-slide deck, analysis (reports/phase2) and demo notebook"],
-  ["Course final submission (16-27 Nov)", "Results ready", "Presentation still to prepare (report content can be reused)"],
 ];
 
 const DONE = [
@@ -112,15 +109,6 @@ DONE.push({
 });
 
 DONE.push({
-  title: "Project report",
-  items: [
-    "15-page Word report (docs/Project_Report.docx) structured around the four evaluation criteria: review of existing systems and feasibility, objectives and methodology, relevance of algorithms, and synchronisation of design and implementation.",
-    "Includes 11 figures (architecture, methodology, data overview, Ahmedabad sensor fix, STL decomposition, evaluation windows, model comparison, forecasts, health results, dashboard design) and 9 tables, all from the project's actual results, plus 15 references.",
-    "A cleaned dataset export (data/processed/city_day_clean.csv) was also produced on request.",
-  ],
-});
-
-DONE.push({
   title: "Hospital enquiry map",
   items: [
     "New public endpoint /api/hospitals finds hospitals near a city centre or the user's location using OpenStreetMap (Overpass API): name, distance, address, phone numbers, website and whether it has an emergency department.",
@@ -188,12 +176,11 @@ DONE.push({
 });
 
 DONE.push({
-  title: "Mid-sem (Phase 2) deliverables",
+  title: "Classical model analysis",
   items: [
-    "Phase 2 analysis (python -m src.phase2, results in reports/phase2): preprocessing summary, ADF and KPSS tests, decomposition, ACF/PACF plots, ARIMA AIC grids, fitted parameters, residual diagnostics (Ljung-Box, Jarque-Bera), hold-out forecast plots and RMSE/MSE/MAE/MAPE tables for ARIMA, SARIMA and Holt-Winters against three naive baselines, plus written interim observations.",
+    "Analysis (python -m src.phase2, results in reports/phase2): preprocessing summary, ADF and KPSS tests, decomposition, ACF/PACF plots, ARIMA AIC grids, fitted parameters, residual diagnostics (Ljung-Box, Jarque-Bera), hold-out forecast plots and RMSE/MSE/MAE/MAPE tables for ARIMA, SARIMA and Holt-Winters against three naive baselines, plus written observations.",
     "Result: the best classical model beats the best naive forecast in all six cities on mean RMSE over six 30-day windows (SARIMA in Delhi -30%, Lucknow -28%, Bengaluru -24%; ARIMA in Chennai -13%; Holt-Winters in Ahmedabad -5% and Hyderabad -0.2%).",
     "Assumption checks: ARIMA and SARIMA leave white-noise residuals in 4 of 6 cities; Holt-Winters in none (no autoregressive term). The runner-up ARIMA order is always within 2 AIC points of the best, while models without an AR term are 185-888 points worse.",
-    "8-slide presentation (docs/phase2/AQI_Forecasting_Phase2_MidSem.pptx, built by docs/phase2/build_deck.js) with speaker notes, covering every Milestone 2 rubric item, including a plan-to-implementation table.",
     "Demo notebook notebooks/02_classical_models.ipynb: one city end to end with the project's own code (switch city with CITY).",
   ],
 });
@@ -236,11 +223,11 @@ const HEALTH_RESULTS = [
 
 const REMAINING = [
   // [task, needs, notes]
+  ["Health models: move to real-world health data", "You", "Choose and share the dataset; then retrain and re-evaluate the health-risk models on it"],
   ["Air-quality assistant", "Later", "Removed from the site for now; to be rebuilt when you decide to return to it"],
   ["Live models: recheck the near-ties", "Me (March 2027)", "Rerun the comparison with two winters of data; settles AQI Lucknow and Hyderabad, PM2.5 Chennai and NO2 Delhi"],
   ["Deployment: keep an eye on it", "You", "Free Render plan sleeps after 15 min idle (first visit ~1 min); open the site once before a demo, or switch to Starter ($7/month)"],
   ["Frontend redesign", "Your references", "Current look judged too generic; waiting for website references to restyle the real site"],
-  ["Final report/presentation (16-27 Nov)", "You + me", "LSTM, XGBoost, Prophet and the comparison"],
 ];
 
 const ACTIONS_FOR_YOU = [
@@ -248,7 +235,6 @@ const ACTIONS_FOR_YOU = [
   "Share the website references for the redesign.",
   "Test the signed-in pages with a real account: create an account, confirm the email, fill in the profile, check My risk, then History (open and delete a run).",
   "Try the site locally: start the API, then run npm run dev in frontend/ and open http://localhost:3000.",
-  "Fill in the title-page details in docs/Project_Report.docx before submitting it.",
 ];
 
 const IMPROVEMENTS = [
@@ -259,17 +245,15 @@ const IMPROVEMENTS = [
 
 const CHANGE_LOG = [
   // newest first: [date, summary]
-  ["22 Nov 2026", "Delhi's live AQI forecast switched to SARIMA on the instructor's recommendation (it is the best Delhi model on the 2015-2020 data; on the live data XGBoost has slightly lower error). The Models page shows it as the team's choice, and the nightly refresh keeps it."],
+  ["29 Dec 2026", "Repository cleaned up for professional use: old documents archived outside the project; all code, notebooks and results kept."],
+  ["22 Nov 2026", "Delhi's live AQI forecast switched to SARIMA by the team's choice (it is the best Delhi model on the 2015-2020 data; on the live data XGBoost has slightly lower error). The Models page shows it as the team's choice, and the nightly refresh keeps it."],
   ["16 Nov 2026", "Site looked down after idle periods (the free API server sleeps): it is now pinged every 10 minutes to stay awake, and the site retries and shows a \"starting\" notice instead of empty boxes while it wakes."],
-  ["16 Nov 2026", "Final project report written on the university's mini-project template (docs/Airware_Mini_Project_Report.docx and .pdf, 23 pages): literature review of 12 papers, use-case, class and ER diagrams, screenshots of the live site, pseudo code, source excerpts, and the classical vs machine-learning comparison; team and mentor details filled in."],
   ["16 Nov 2026", "Nine more live models switched after the winter-inclusive comparison (four old choices lost to the naive forecast in winter); four near-ties kept until a second winter is available. Forecast consistency rule refined."],
   ["15 Nov 2026", "Air-quality assistant taken out of the site (chat panel, API endpoint and its settings); postponed, to be rebuilt later."],
   ["13 Nov 2026", "Delhi's live AQI model switched to XGBoost after comparing all models on 10 windows including last winter; found and fixed a real bug in the process (the AQI/pollutant consistency floor could override a same-day real-reading correction, fixed for all cities, not just Delhi)."],
   ["12 Nov 2026", "Daily refresh moved to 02:37 IST with a backup run at 04:37 IST: GitHub had been starting the 06:00 run around midday, so mornings used day-old models."],
   ["12 Nov 2026", "AQI forecasts can no longer fall below what the PM2.5 or NO2 forecast implies (fixes Delhi on 27 of 29 days and Lucknow on 7 in the live forecasts)."],
   ["12 Nov 2026", "Winter test of the live models: PM2.5 holds up, AQI needs model choices that include winter."],
-  ["9 Nov 2026", "Phase 2 (mid-sem) marked complete. The final (Phase 3) is next: LSTM, XGBoost and Prophet compared with the classical models."],
-  ["31 Oct 2026", "Mid-sem (Phase 2) deliverables built: analysis and figures for the classical models (reports/phase2), an 8-slide presentation with speaker notes, and a demo notebook. A classical model beats the naive forecast in all six cities."],
   ["31 Oct 2026", "Lucknow and Delhi forecasts fixed: their AQI and PM2.5 forecasts contradicted each other (Lucknow AQI 56 against 148 measured last November). The models now scale the 2015-2020 seasonal pattern to each city's recent data and no longer fit the yearly cycle twice; every city's forecasts are now consistent."],
   ["31 Oct 2026", "Hospital map made reliable: hospitals within 25 km of each city are stored with the site (5,000+ in total), so the map loads in a fraction of a second instead of depending on the often-overloaded OpenStreetMap lookup service."],
   ["31 Oct 2026", "Forecast page built: for each city, the last 30 measured days running into the 30-day forecast for AQI, PM2.5 and NO2, a week-by-week summary, how reliable each forecast is, and a day-by-day table."],
@@ -278,15 +262,13 @@ const CHANGE_LOG = [
   ["30 Oct 2026", "Daily refresh switched on: Supabase bucket and GitHub secrets set up, first workflow run succeeded, bundle (26 MB, models trained to 29 Oct) verified by downloading it."],
   ["30 Oct 2026", "Daily refresh built for the deployed site: a scheduled GitHub Actions job fetches the last days of readings, retrains the 18 live models and publishes them; the API downloads them and reloads by itself, no restart or redeploy. Setup steps in docs/live_refresh.md; switched on when the site is deployed."],
   ["30 Oct 2026", "Today's forecast now starts from the readings so far today (Delhi showed 256 when stations read about 107): in the winter-season backtest it cuts today's AQI error by about 57% and the next two days by 12% and 5%. Dashboard shows when the readings were last updated."],
-  ["30 Oct 2026", "Forecasting models retrained on Feb 2025 to 29 Oct 2026 station data, using the 2015-2020 seasonal pattern as a guide; best model beats the naive baseline for every city's AQI and PM2.5 (Lucknow NO2 keeps the baseline). The site now forecasts from today; the 2015-2020 coursework results are unchanged."],
+  ["30 Oct 2026", "Forecasting models retrained on Feb 2025 to 29 Oct 2026 station data, using the 2015-2020 seasonal pattern as a guide; best model beats the naive baseline for every city's AQI and PM2.5 (Lucknow NO2 keeps the baseline). The site now forecasts from today; the 2015-2020 benchmark results are unchanged."],
   ["30 Oct 2026", "Live data: hourly readings from 24 CPCB stations downloaded from OpenAQ (Feb 2025 to today) and turned into daily AQI per city (src/live_data.py), with faulty-sensor cleaning; spot-checks match CPCB bulletins (Delhi 20 Oct 2025: 346 vs 345)."],
   ["30 Oct 2026", "Hospital enquiry map built: /hospitals page and a panel on My risk at High/Severe risk; OpenAQ coverage check started for live data."],
-  ["8 Oct 2026", "Project working guide written (22 pages, theory and technical): docs/Project_Working_Guide.docx."],
   ["7 Oct 2026", "Precautions now follow the selected day's risk (tomorrow by default) instead of the week's highest level; day cards are clickable."],
   ["6 Oct 2026", "Risk score now shown out of 100 (each risk level fills a quarter of the scale)."],
   ["6 Oct 2026", "Sign-in, profile form, My risk, History and Models pages built."],
   ["5 Oct 2026", "Frontend started: landing page and dashboard built on the live API, light and dark themes."],
-  ["5 Oct 2026", "Project report written (15 pages, 11 figures, 9 tables); cleaned dataset exported to CSV."],
   ["26 Sep 2026", "Landing page design approved and saved; site structure set; live 2026 data scheduled after the frontend."],
   ["26 Sep 2026", "Frontend design approved: Airware data-first dashboard, light and dark themes; spec and preview saved."],
   ["26 Sep 2026", "Live accounts check passed (8/8) with a real test user; all commits pushed to GitHub."],

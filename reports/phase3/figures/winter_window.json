@@ -1,0 +1,15 @@
+[
+ "2019-10-06",
+ "2019-11-04",
+ {
+  "Seasonal naive (annual)": 103.3,
+  "Prophet": 104.6,
+  "SARIMA": 126.4,
+  "LSTM": 157.5,
+  "XGBoost": 202.1,
+  "ARIMA": 236.7,
+  "Holt-Winters": 245.2,
+  "Naive (last value)": 246.3,
+  "Seasonal naive (weekly)": 255.0
+ }
+]

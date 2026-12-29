@@ -17,7 +17,7 @@ multi-window evaluation (the project rule is that forecasts must beat the baseli
 Two sets of models (``source``):
 
 * ``history``: ``models/<slug>/``, trained on 2015-2020 (``city_day.csv``). The
-  coursework results; forecasts start on 2 July 2020.
+  original benchmark results; forecasts start on 2 July 2020.
 * ``live``: ``models/live/<slug>/``, trained on the recent CPCB station data
   (``src/live_data.py``); forecasts start the day after the latest data. These models
   carry a seasonal prior (``params.seasonal_prior``, 366 values in log space): it was
@@ -213,8 +213,7 @@ def fit_and_save(city: str, model_name: str, series: pd.DataFrame, eval_info: di
 def deployed_choice(mw: dict) -> tuple[str, str]:
     """``(model, reason)`` to deploy for one city, from its leaderboard ``multi_window`` entry.
 
-    A ``manual_choice`` ({"model", "reason"}) set by the team wins over the ranking (for example
-    an instructor's preference); the ranking itself is left untouched so the comparison stays
+    A ``manual_choice`` ({"model", "reason"}) set by the team wins over the ranking; the ranking itself is left untouched so the comparison stays
     visible. Otherwise: the lowest mean RMSE if it beats the best naive baseline, else that baseline.
     """
     manual = mw.get("manual_choice")

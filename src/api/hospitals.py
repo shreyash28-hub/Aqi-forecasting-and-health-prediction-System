@@ -28,7 +28,7 @@ CITY_CENTRES: dict[str, tuple[float, float]] = {
     "Hyderabad": (17.3850, 78.4867), "Lucknow": (26.8467, 80.9462), "Ahmedabad": (23.0225, 72.5714),
 }
 OVERPASS_URLS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
-USER_AGENT = "Airware/0.1 (student air-quality project; hospital enquiry map)"
+USER_AGENT = "Airware/0.1 (air-quality forecast site; hospital enquiry map)"
 CACHE_SECONDS = 7 * 24 * 3600
 CACHE_FILE = Path(__file__).resolve().parents[2] / "data" / "cache" / "hospitals.json"
 STORED_FILE = Path(__file__).resolve().parents[2] / "data" / "hospitals.json"

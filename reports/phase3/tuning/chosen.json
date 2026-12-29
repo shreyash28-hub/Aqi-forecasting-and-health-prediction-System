@@ -1,0 +1,26 @@
+{
+  "Ahmedabad": {
+    "LSTM/GRU": "cell=LSTM, hidden=32, lookback=30",
+    "XGBoost": "max_depth=6, learning_rate=0.03, n_estimators=200"
+  },
+  "Bengaluru": {
+    "LSTM/GRU": "cell=LSTM, hidden=64, lookback=60",
+    "XGBoost": "max_depth=3, learning_rate=0.03, n_estimators=200"
+  },
+  "Chennai": {
+    "LSTM/GRU": "cell=LSTM, hidden=64, lookback=30",
+    "XGBoost": "max_depth=4, learning_rate=0.03, n_estimators=200"
+  },
+  "Delhi": {
+    "LSTM/GRU": "cell=GRU, hidden=32, lookback=30",
+    "XGBoost": "max_depth=3, learning_rate=0.1, n_estimators=200"
+  },
+  "Hyderabad": {
+    "LSTM/GRU": "cell=LSTM, hidden=64, lookback=30",
+    "XGBoost": "max_depth=3, learning_rate=0.1, n_estimators=200"
+  },
+  "Lucknow": {
+    "LSTM/GRU": "cell=LSTM, hidden=64, lookback=90",
+    "XGBoost": "max_depth=3, learning_rate=0.03, n_estimators=200"
+  }
+}
