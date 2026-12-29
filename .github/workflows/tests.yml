@@ -1,6 +1,7 @@
 # Run the tests on every push and pull request, against the live models the site serves (the
 # public bundle from the nightly refresh; the copy in the repository is much older). Needs no
-# secrets. It reports problems only: Vercel and Render deploy on their own.
+# secrets. Render waits for these jobs before it deploys
+# (render.yaml); if you rename a job, update Vercel's Deployment Checks too (docs/deployment.md).
 name: Tests
 
 on:

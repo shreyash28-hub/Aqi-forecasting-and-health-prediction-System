@@ -11,7 +11,7 @@ const {
 // =========================================================================== CONTENT
 
 const LAST_UPDATED = "29 December 2026";
-const LATEST_COMMIT = "f252fc5 Clean up the repository";
+const LATEST_COMMIT = "e828f09 Rewrite the README as a project overview";
 
 const AT_A_GLANCE = [
   // [area, status, note]
@@ -19,16 +19,16 @@ const AT_A_GLANCE = [
   ["PM2.5 and NO2 forecasting", "Done", "Same pipeline; naive forecast deployed where no model beats it"],
   ["Saved forecasting models", "Done", "18 city forecasters, loadable without retraining"],
   ["Health-risk models", "Done", "Level (F1 0.873) and score (RMSE 0.198); primary + fallback variants"],
-  ["FastAPI backend: public endpoints", "Done", "7 endpoints"],
+  ["FastAPI backend: public endpoints", "Done", "9 endpoints"],
   ["Supabase: database and sign-in", "Done", "Project created, tables and row-level security live and verified"],
-  ["Backend: sign-in, saved profile, history", "Done", "5 signed-in endpoints; 41 tests pass in total"],
+  ["Backend: sign-in, saved profile, history", "Done", "5 signed-in endpoints; 89 backend tests in total, run on GitHub at every push"],
   ["Live check with a real test user", "Done", "All 8 checks passed against the real Supabase project"],
   ["Frontend design (Airware)", "Done", "Landing page and dashboard designs approved; spec in docs/frontend_design.md"],
   ["Next.js frontend: landing + dashboard", "Done", "Built and connected to the live API; checked at 1280, 1536 and 1920 px"],
   ["Frontend: sign-in, profile, my risk, history, models", "Done", "Built on the live API; sign-in flow to be tested by you with a real account"],
   ["Frontend: forecast page", "Done", "Measured 30 days into the 30-day forecast for AQI, PM2.5 and NO2; weekly summary; reliability; day-by-day table"],
   ["Hospital map", "Done", "Leaflet + OpenStreetMap; nearby hospitals with phone, address, directions; shown at High/Severe risk"],
-  ["Live 2026 data: station download + daily AQI", "Done", "24 CPCB stations (4 per city), Feb 2025 to today; daily AQI matches CPCB bulletins"],
+  ["Live 2026 data: station download + daily AQI", "In progress", "Feb 2025 to today from 24 CPCB stations (4 per city). Too few: Delhi reads higher than the official figure and Lucknow lower; more stations are being added"],
   ["Live 2026 data: retrain + forecast from today", "Done", "18 live models (6 cities x AQI, PM2.5, NO2); the site now forecasts from today; daily refresh command"],
   ["Live data: today's readings in the forecast", "Done", "Today's and the next days' forecast adjusted with station readings so far; backtested"],
   ["Live data: automatic daily refresh", "Done", "GitHub Actions job runs daily at 02:37 IST (backup run 04:37 IST); the live API downloads the new bundle by itself"],
@@ -74,10 +74,9 @@ const DONE = [
   {
     title: "FastAPI backend (public part)",
     items: [
-      "Endpoints: /api/health, /api/cities, /api/forecast/{city}, /api/risk/predict, /api/profile/schema, /api/leaderboard/forecast, /api/leaderboard/health.",
-      "All models load once at startup (~20 s); requests after that take well under a second.",
+      "Endpoints: /api/health, /api/cities, /api/observed/{city}, /api/forecast/{city}, /api/hospitals, /api/risk/predict, /api/profile/schema, /api/leaderboard/forecast, /api/leaderboard/health.",
+      "The API serves forecasts prepared by the nightly refresh, so it starts in seconds and answers in well under a second.",
       "Profile validation: occupation, area type, mask usage and outdoor hours are required (defaulting them understated risk); BMI, exercise and family history are optional.",
-      "29 automated tests pass.",
     ],
   },
   {
@@ -143,7 +142,7 @@ DONE.push({
 });
 
 DONE.push({
-  title: "Delhi's live AQI model switched to XGBoost",
+  title: "Delhi's live AQI model switched to XGBoost (13 Nov; SARIMA since 22 Nov by team choice)",
   items: [
     "Compared every model over 10 test windows (the usual 6 recent ones plus 4 covering last winter, since the regular live comparison never reached winter). For Delhi, XGBoost's mean error is 62 against ARIMA's 65, and in winter alone 72 against 88, clearly better where it mattered.",
     "Retrained and deployed for Delhi only; the other 5 cities and PM2.5/NO2 are unchanged pending a decision on the rest. The public leaderboard's Delhi entry now matches what is actually running, instead of the recent-only comparison.",
@@ -154,7 +153,7 @@ DONE.push({
   title: "AQI/PM2.5/NO2 consistency: the fix is now applied in the right order",
   items: [
     "The AQI floor (next entry below) was being applied after today's real-time reading adjustment (nowcast), so a live reading correcting only one pollutant could be silently overridden by a stale forecast for another. Reordered: the raw model forecasts are made consistent with each other first, then the nowcast adjusts from there using real station data, which is allowed to stand even if it only touches one pollutant for a day or two.",
-    "Found this testing Delhi's new XGBoost deployment; it is a real fix for all 6 cities, not specific to Delhi.",
+    "Found while testing Delhi's new XGBoost deployment; it is a real fix for all 6 cities, not specific to Delhi.",
   ],
 });
 
@@ -223,6 +222,7 @@ const HEALTH_RESULTS = [
 
 const REMAINING = [
   // [task, needs, notes]
+  ["Live data: more stations per city", "In progress", "Compare all six cities with the official CPCB figures, then retrain the live models and refresh the backup copies in the repository"],
   ["Health models: move to real-world health data", "You", "Choose and share the dataset; then retrain and re-evaluate the health-risk models on it"],
   ["Air-quality assistant", "Later", "Removed from the site for now; to be rebuilt when you decide to return to it"],
   ["Live models: recheck the near-ties", "Me (March 2027)", "Rerun the comparison with two winters of data; settles AQI Lucknow and Hyderabad, PM2.5 Chennai and NO2 Delhi"],
@@ -231,7 +231,6 @@ const REMAINING = [
 ];
 
 const ACTIONS_FOR_YOU = [
-  "Push the latest commit to GitHub (git push origin main) so the hospital map and live-data work are in the repository.",
   "Share the website references for the redesign.",
   "Test the signed-in pages with a real account: create an account, confirm the email, fill in the profile, check My risk, then History (open and delete a run).",
   "Try the site locally: start the API, then run npm run dev in frontend/ and open http://localhost:3000.",
@@ -245,6 +244,7 @@ const IMPROVEMENTS = [
 
 const CHANGE_LOG = [
   // newest first: [date, summary]
+  ["29 Dec 2026", "Render is set to deploy only after the GitHub tests pass; an empty notebook removed; outdated details in this report corrected."],
   ["29 Dec 2026", "README rewritten as a project overview with a screenshot, results, known limits and setup steps; technical reference moved to docs/pipelines.md."],
   ["29 Dec 2026", "Site fonts are stored in the project, so builds no longer depend on Google Fonts; two tests that failed when local forecasts were old are fixed; all tests, plus the site's checks and build, are set up to run on GitHub at every push."],
   ["29 Dec 2026", "Live-data faults fixed: OpenAQ had changed the units of its CO readings, which pushed some AQI values far too high (Hyderabad showed 300 on 28 Dec instead of 75); the nightly refresh no longer fails after a gap in the station data, and rebuilds the last 30 days each night. 24-26 Dec stays empty because the source has almost no readings for those days. The dashboard now says today for today's figures, and the site shows the last saved forecast while the API is starting."],

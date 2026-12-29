@@ -9,7 +9,7 @@ services:
     buildCommand: pip install -r requirements.lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
     startCommand: uvicorn src.api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
-    autoDeploy: true             # redeploys on every push to main
+    autoDeployTrigger: checksPass  # redeploys after a push to main once its GitHub tests pass
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.5            # same as the models were trained with (requirements.lock.txt)

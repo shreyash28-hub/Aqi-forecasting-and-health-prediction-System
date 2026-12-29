@@ -54,6 +54,15 @@ dashboard.
    `https://<your-site>/**` to **Redirect URLs**, so sign-up confirmation links lead back to
    the live site.
 
+## Release only when the tests pass
+
+GitHub runs `.github/workflows/tests.yml` (jobs `backend` and `frontend`) on every push to `main`.
+
+- **Render:** `autoDeployTrigger: checksPass` in `render.yaml` makes it wait for those jobs. A manual
+  deploy from the dashboard skips the wait.
+- **Vercel:** set once in the dashboard: project > Settings > Deployment Checks > Add Checks > GitHub, then
+  select `backend` and `frontend`. Vercel still builds each push but only makes it live once they pass.
+
 ## Checks after deploying
 
 - `/api/health` on Render: `"cities": 6`.
