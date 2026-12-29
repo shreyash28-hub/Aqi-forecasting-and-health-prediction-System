@@ -254,6 +254,7 @@ const IMPROVEMENTS = [
 
 const CHANGE_LOG = [
   // newest first: [date, summary]
+  ["29 Dec 2026", "The scheduled job that pinged the API to keep it awake is turned off: it ran only a few times a day and has mostly failed since mid-December. Opening the site still wakes the API (45 seconds in a test), with the saved forecast shown meanwhile."],
   ["29 Dec 2026", "Backup copy of the live models in the repository renewed (it dated from October), and the README screenshot retaken."],
   ["29 Dec 2026", "City AQI now follows CPCB's own method, using every CPCB station in each city instead of 4: checked on 3,604 city-days, the average distance from CPCB's figure falls from 13.1 to 3.8 points (Delhi in winter: 37 to 6). Live models retested and retrained on the new data; approved and published."],
   ["29 Dec 2026", "Render and Vercel are set to go live only after the GitHub tests pass; an empty notebook removed; outdated details in this report corrected."],

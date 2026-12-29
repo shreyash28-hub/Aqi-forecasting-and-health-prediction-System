@@ -1,15 +1,11 @@
-# Keep the API awake. Render's free plan stops the service after 15 minutes without requests,
-# and the first visitor then waits 30-60 s while it starts (the site shows a "starting" notice).
-# Calling /api/health every 10 minutes keeps it running. One always-on free service uses about
-# 744 of the 750 free instance hours a month. GitHub starts scheduled runs late or skips them.
-# In practice it runs only a few of these a day, so the API does sleep; the site then shows the
-# saved copy from the nightly refresh (src/site_snapshot.py) until the API is up. A paid Render
-# plan (no sleeping) removes the wait entirely.
+# Call the API once, by hand. This used to run every 10 minutes to stop Render's free plan putting
+# the API to sleep. The schedule was removed on 29 Dec 2026: GitHub ran it only 1-4 times a day, and
+# since mid-December nearly every run failed, apparently because Render's network answers automated
+# requests to a sleeping service with a bot check (HTTP 429). While the API sleeps the site shows the
+# saved copy from the nightly refresh (src/site_snapshot.py). A paid Render plan does not sleep.
 name: Keep API awake
 
 on:
-  schedule:
-    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 concurrency:
