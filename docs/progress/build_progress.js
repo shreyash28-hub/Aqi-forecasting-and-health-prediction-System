@@ -233,7 +233,6 @@ const HEALTH_RESULTS = [
 
 const REMAINING = [
   // [task, needs, notes]
-  ["Live models: eight suggested switches", "You", "The all-station data suggests a different model for eight city forecasts; every city keeps its current model until you decide"],
   ["Health models: move to real-world health data", "You", "Choose and share the dataset; then retrain and re-evaluate the health-risk models on it"],
   ["Air-quality assistant", "Later", "Removed from the site for now; to be rebuilt when you decide to return to it"],
   ["Live models: recheck the near-ties", "Me (March 2027)", "Rerun the comparison with two winters of data; settles AQI Lucknow and Hyderabad, PM2.5 Chennai and NO2 Delhi"],
@@ -261,7 +260,8 @@ const CHANGE_LOG = [
   ["29 Dec 2026", "README rewritten as a project overview with a screenshot, results, known limits and setup steps; technical reference moved to docs/pipelines.md."],
   ["29 Dec 2026", "Site fonts are stored in the project, so builds no longer depend on Google Fonts; two tests that failed when local forecasts were old are fixed; all tests, plus the site's checks and build, are set up to run on GitHub at every push."],
   ["29 Dec 2026", "Live-data faults fixed: OpenAQ had changed the units of its CO readings, which pushed some AQI values far too high (Hyderabad showed 300 on 28 Dec instead of 75); the nightly refresh no longer fails after a gap in the station data, and rebuilds the last 30 days each night. 24-26 Dec stays empty because the source has almost no readings for those days. The dashboard now says today for today's figures, and the site shows the last saved forecast while the API is starting."],
-  ["29 Dec 2026", "Repository cleaned up for professional use: old documents archived outside the project; all code, notebooks and results kept."],
+  ["29 Dec 2026", "Repository cleaned up for professional use: old documents archived outside the project; all code, notebooks and results kept."],
+  ["29 Dec 2026", "Eight live models switched to the ones with the lowest error on the all-station data: AQI for Hyderabad; PM2.5 for Bengaluru, Delhi and Hyderabad; NO2 for Delhi, Chennai, Hyderabad and Lucknow."],
   ["22 Nov 2026", "Delhi's live AQI forecast switched to SARIMA by the team's choice (it is the best Delhi model on the 2015-2020 data; on the live data XGBoost has slightly lower error). The Models page shows it as the team's choice, and the nightly refresh keeps it."],
   ["16 Nov 2026", "Site looked down after idle periods (the free API server sleeps): it is now pinged every 10 minutes to stay awake, and the site retries and shows a \"starting\" notice instead of empty boxes while it wakes."],
   ["16 Nov 2026", "Nine more live models switched after the winter-inclusive comparison (four old choices lost to the naive forecast in winter); four near-ties kept until a second winter is available. Forecast consistency rule refined."],

@@ -580,12 +580,7 @@
             "beat_baseline_rate": null,
             "n_windows": 6
           }
-        ],
-        "manual_choice": {
-          "model": "Prophet",
-          "reason": "kept from before the all-station data, awaiting a decision",
-          "set_on": "2026-12-29"
-        }
+        ]
       },
       "failed": [
         {
@@ -1167,12 +1162,7 @@
             "beat_baseline_rate": null,
             "n_windows": 6
           }
-        ],
-        "manual_choice": {
-          "model": "XGBoost",
-          "reason": "kept from before the all-station data, awaiting a decision",
-          "set_on": "2026-12-29"
-        }
+        ]
       },
       "failed": [
         {
@@ -1463,12 +1453,7 @@
             "beat_baseline_rate": null,
             "n_windows": 6
           }
-        ],
-        "manual_choice": {
-          "model": "Holt-Winters",
-          "reason": "kept from before the all-station data, awaiting a decision",
-          "set_on": "2026-12-29"
-        }
+        ]
       },
       "failed": [
         {

@@ -1171,7 +1171,7 @@
         "manual_choice": {
           "model": "SARIMA",
           "set_on": "2026-11-22",
-          "reason": "SARIMA is the best Delhi model on the 2015-2020 data; on the live windows it ties ARIMA and is about 5% behind XGBoost"
+          "reason": "SARIMA is the best Delhi model on the 2015-2020 data, and on the live data from every CPCB station too"
         }
       },
       "failed": [
@@ -1463,12 +1463,7 @@
             "beat_baseline_rate": null,
             "n_windows": 6
           }
-        ],
-        "manual_choice": {
-          "model": "Holt-Winters",
-          "reason": "kept from before the all-station data, awaiting a decision",
-          "set_on": "2026-12-29"
-        }
+        ]
       },
       "failed": [
         {
