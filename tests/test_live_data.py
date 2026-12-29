@@ -192,3 +192,21 @@ def test_manual_choice_overrides_the_ranking_but_not_the_baseline_rule():
     assert deployed_choice({**mw, "best_model_beats_baseline": False})[0] == "Naive (last value)"
     model, reason = deployed_choice({**mw, "manual_choice": {"model": "SARIMA", "reason": "team choice"}})
     assert model == "SARIMA" and reason.startswith("manual choice")
+
+
+def test_co_relabelled_to_micrograms_is_converted(raw):
+    """OpenAQ switched CO to ug/m3 (x1,000) in December 2026; both labels must give mg/m3."""
+    mg = np.linspace(0.5, 1.5, 48)
+    write_sensor(raw, "X", "1", "co", mg)
+    write_sensor(raw, "X", "2", "co", mg * 1000)
+    path = raw / "X" / "2_co" / "2025-03.csv"
+    for label in ("\u00b5g/m\u00b3", "\u03bcg/m\u00b3"):          # both Unicode micro signs
+        pd.read_csv(path).assign(units=label).to_csv(path, index=False)
+        a, b = (live_data.load_station_hourly(raw / "X" / f"{i}_co") for i in (1, 2))
+        assert np.allclose(a, b)
+
+
+def test_co_in_unknown_units_is_ignored(raw):
+    """A few small readings must not pass as extreme CO when the rest are in the wrong units."""
+    write_sensor(raw, "X", "1", "co", [40.0, 5.0] + list(np.linspace(600, 900, 46)))   # still labelled ppb
+    assert live_data.load_station_hourly(raw / "X" / "1_co").isna().all()

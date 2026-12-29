@@ -104,15 +104,15 @@ def install(bundle: Path, root: Path = PROJECT_ROOT) -> list[str]:
     return done
 
 
-def upload(bundle: Path = BUNDLE_PATH) -> str:
+def upload(bundle: Path = BUNDLE_PATH, name: str = OBJECT_NAME, content_type: str = "application/gzip") -> str:
     """Upload to the Supabase Storage bucket (replacing the previous file); returns the public URL."""
     base, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     bucket = os.getenv("LIVE_BUNDLE_BUCKET", "live")
-    r = httpx.post(f"{base}/storage/v1/object/{bucket}/{OBJECT_NAME}", content=bundle.read_bytes(), timeout=300,
+    r = httpx.post(f"{base}/storage/v1/object/{bucket}/{name}", content=bundle.read_bytes(), timeout=300,
                    headers={"Authorization": f"Bearer {key}", "apikey": key, "x-upsert": "true",
-                            "Content-Type": "application/gzip"})
+                            "Content-Type": content_type})
     r.raise_for_status()
-    return f"{base}/storage/v1/object/public/{bucket}/{OBJECT_NAME}"
+    return f"{base}/storage/v1/object/public/{bucket}/{name}"
 
 
 def sync(url: str | None = None, root: Path = PROJECT_ROOT) -> bool:

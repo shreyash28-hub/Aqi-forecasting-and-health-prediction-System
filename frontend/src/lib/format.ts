@@ -24,5 +24,11 @@ export const relDay = (iso: string) => {
   return days === 0 ? "Today" : days === 1 ? "Tomorrow" : fmtDay(iso);
 };
 
+/** The same, for use inside a sentence: "today" / "tomorrow", otherwise "on Thu 2 Jul". */
+export const relDayInline = (iso: string) => {
+  const label = relDay(iso);
+  return label === "Today" || label === "Tomorrow" ? label.toLowerCase() : `on ${label}`;
+};
+
 /** "13:00" from an ISO time such as 2026-10-30T13:00:00 */
 export const timeOf = (iso: string) => iso.slice(11, 16);

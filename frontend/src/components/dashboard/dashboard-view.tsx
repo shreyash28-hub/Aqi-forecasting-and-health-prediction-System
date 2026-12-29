@@ -7,7 +7,7 @@ import { AppFooter } from "@/components/layout/footer";
 import { ErrorState } from "@/components/common";
 import { CITIES } from "@/lib/content";
 import { useCityForecasts, useExampleRisk } from "./use-dashboard-data";
-import { CitiesTable, CityTabs, ForecastCard, PageHead, PollutantsCard, PrecautionsCard, RiskCard, TomorrowCard } from "./sections";
+import { CitiesTable, CityTabs, ForecastCard, PageHead, PollutantsCard, PrecautionsCard, RiskCard, FirstDayCard } from "./sections";
 
 export function DashboardView() {
   const params = useSearchParams();
@@ -40,7 +40,7 @@ export function DashboardView() {
           <>
             <CityTabs byCity={forecasts.data?.byCity} city={city} onSelect={(c) => setParams({ city: c })} />
             <div className="grid grid-cols-12 gap-4">
-              <TomorrowCard days={selected?.days} horizon={horizon} />
+              <FirstDayCard days={selected?.days} horizon={horizon} />
               <ForecastCard days={selected?.days} horizon={horizon} />
               {risk.error ? (
                 <ErrorState className="col-span-12" message={risk.error.message} onRetry={risk.retry} />

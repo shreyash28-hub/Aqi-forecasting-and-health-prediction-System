@@ -137,7 +137,8 @@ def refresh_signals(days: int = 6, progress=None) -> dict:
 
 def main() -> None:
     import sys
-    signals = refresh_signals(progress=print) if "--fetch" in sys.argv else current_signals()
+    from src.openaq import REFRESH_DAYS
+    signals = refresh_signals(REFRESH_DAYS, progress=print) if "--fetch" in sys.argv else current_signals()
     save_signals(signals)
     for city, s in signals.items():
         print(f"{city:<10} {s['date']} as of {s['as_of']}: " + ", ".join(

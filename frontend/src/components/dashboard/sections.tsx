@@ -8,7 +8,7 @@ import { Sparkline } from "@/components/charts/sparkline";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useChartColors } from "@/components/theme/theme-provider";
 import { AQI_CATEGORIES, RISK_COLOR, RISK_LEVELS, aqiCategory, scoreToPoints } from "@/lib/aqi";
-import { fmtDate, fmtDay, fmtDayMonth, fmtWeekday, relDay, round, timeOf } from "@/lib/format";
+import { fmtDate, fmtDay, fmtDayMonth, fmtWeekday, relDay, relDayInline, round, timeOf } from "@/lib/format";
 import { DISCLAIMER, EXAMPLE_PROFILES, PRECAUTIONS, type Precaution } from "@/lib/content";
 import type { ForecastDay, ForecastResponse, RiskDay, RiskResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -75,9 +75,10 @@ export function CityTabs({ byCity, city, onSelect }: { byCity?: Record<string, F
   );
 }
 
-// ------------------------------------------------------------------ tomorrow card
+// ------------------------------------------------------------------ first day card
 
-export function TomorrowCard({ days, horizon }: { days?: ForecastDay[]; horizon: number }) {
+/** The first forecast day: today on the live site. */
+export function FirstDayCard({ days, horizon }: { days?: ForecastDay[]; horizon: number }) {
   if (!days) return <Panel className="col-span-12 lg:col-span-4 wide:col-span-3"><Skeleton className="h-72" /></Panel>;
   const t = days[0], cat = aqiCategory(t.aqi), win = days.slice(0, horizon);
   const values = win.map((d) => d.aqi);
@@ -96,7 +97,7 @@ export function TomorrowCard({ days, horizon }: { days?: ForecastDay[]; horizon:
         <dd className="num text-right font-medium">{Math.round(Math.min(...values))}–{Math.round(Math.max(...values))}</dd>
         <dt className="text-muted-foreground">Peak day</dt>
         <dd className="text-right font-medium">{fmtDay(peak.date)}</dd>
-        <dt className="text-muted-foreground">PM2.5 tomorrow</dt>
+        <dt className="text-muted-foreground">PM2.5 {relDayInline(t.date)}</dt>
         <dd className="num text-right font-medium">{round(t.pm25)} µg/m³</dd>
       </dl>
     </Panel>
@@ -142,7 +143,7 @@ export function PollutantsCard({ days, horizon }: { days?: ForecastDay[]; horizo
           <div key={r.key} className="grid grid-cols-[1fr_auto] items-end border-b py-3.5 last:border-b-0">
             <div>
               <div className="text-[13px] text-muted-foreground">{r.label}</div>
-              <div><span className="num text-[26px] font-medium">{round(days[0][r.key])}</span><span className="ml-1 text-xs text-faint">µg/m³ tomorrow</span></div>
+              <div><span className="num text-[26px] font-medium">{round(days[0][r.key])}</span><span className="ml-1 text-xs text-faint">µg/m³ {relDayInline(days[0].date)}</span></div>
             </div>
             <Sparkline values={vals} color={r.color} className="h-11 w-40" />
           </div>
@@ -247,15 +248,17 @@ export function PrecautionsCard({ risk, selected, onSelect }: { risk?: RiskRespo
 // ------------------------------------------------------------------ all cities
 
 export function CitiesTable({ byCity, onSelect }: { byCity?: Record<string, ForecastResponse>; onSelect: (c: string) => void }) {
+  const first = byCity && Object.values(byCity)[0]?.days[0]?.date;
+  const day = first ? relDayInline(first) : "";
   return (
     <Panel delay={0.25} className="col-span-12">
-      <PanelTitle sub="tomorrow and next 7 days">All cities</PanelTitle>
+      <PanelTitle sub={day ? `${day} and next 7 days` : "next 7 days"}>All cities</PanelTitle>
       {!byCity ? <Skeleton className="mt-4 h-72" /> : (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="text-left text-xs text-faint [&>th]:border-b [&>th]:px-3 [&>th]:py-2 [&>th]:font-medium">
-                <th>City</th><th className="text-right">AQI tomorrow</th><th>Category</th><th>7-day trend</th>
+                <th>City</th><th className="text-right">AQI {day}</th><th>Category</th><th>7-day trend</th>
                 <th className="text-right">7-day range</th><th className="text-right">PM2.5</th><th className="text-right">NO2</th><th>Forecast model</th>
               </tr>
             </thead>

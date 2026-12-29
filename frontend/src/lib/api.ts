@@ -1,6 +1,8 @@
 // Typed client for the FastAPI backend (src/api in the repo root).
 // Base URL comes from NEXT_PUBLIC_API_URL (see .env.example); defaults to local dev.
 
+import { loadSnapshot, snapshotForecast, snapshotObserved, type Snapshot } from "@/lib/snapshot";
+
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
 export type RiskLevel = "Low" | "Moderate" | "High" | "Severe";
@@ -182,9 +184,9 @@ export class ApiError extends Error {
 
 // The API runs on a free plan that sleeps after 15 idle minutes and takes up to a minute to
 // start again. Requests slower than SLOW_MS are reported to listeners (the "starting" notice),
-// and read-only requests that fail while it boots are retried for about a minute.
+// and read-only requests that fail while it boots are retried for about two and a half minutes.
 const SLOW_MS = 4000;
-const RETRY_DELAYS_MS = [2000, 3000, 5000, 8000, 10000, 10000, 10000, 12000];
+const RETRY_DELAYS_MS = [2000, 3000, 5000, 8000, 10000, 10000, 10000, 12000, 15000, 15000, 15000, 15000, 15000, 15000];
 const slowListeners = new Set<(slow: boolean) => void>();
 let slowCount = 0;
 
@@ -212,8 +214,8 @@ async function fetchOnce(path: string, init?: RequestInit): Promise<Response> {
       ...init,
       headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     });
-    // 502/503/504 come from the hosting platform while the API is starting, not from the API
-    if ([502, 503, 504].includes(res.status)) throw new ApiError(res.status, "The forecast service is starting.");
+    // 429/502/503/504 come from the hosting platform while the API is starting, not from the API
+    if ([429, 502, 503, 504].includes(res.status)) throw new ApiError(res.status, "The forecast service is starting.");
     return res;
   } catch (e) {
     if ((e as Error).name === "AbortError" || e instanceof ApiError) throw e;
@@ -254,17 +256,61 @@ async function request<T>(path: string, init?: RequestInit & { signal?: AbortSig
   return res.json() as Promise<T>;
 }
 
+// While the API starts, public pages show the copy saved by the nightly refresh (snapshot.ts).
+const SNAPSHOT_AFTER_MS = 2500;
+let apiAnswered = false;
+let snapshotShown = false;
+const readyListeners = new Set<() => void>();
+
+/** Called once if saved data was shown and the API has started since: time to load the live data. */
+export function onApiReady(listener: () => void): () => void {
+  readyListeners.add(listener);
+  return () => { readyListeners.delete(listener); };
+}
+
+/**
+ * The live answer, or the saved copy if the API hasn't answered within SNAPSHOT_AFTER_MS or has
+ * failed. The live request carries on meanwhile, which is also what wakes the API. Once the API
+ * has answered, the saved copy is only used if a request fails.
+ */
+async function withSnapshot<T>(live: Promise<T>, pick: (s: Snapshot) => T | undefined, signal?: AbortSignal): Promise<T> {
+  const answer = live.then((value) => {
+    if (!apiAnswered) {
+      apiAnswered = true;
+      if (snapshotShown) readyListeners.forEach((l) => l());
+    }
+    return value;
+  });
+  const early = apiAnswered ? new Promise<never>(() => {}) : sleep(SNAPSHOT_AFTER_MS, signal);
+  const first = await Promise.race([
+    answer.then((value) => ({ value }), (error: Error) => ({ error })),
+    early.then(() => null, () => null),
+  ]);
+  if (first && "value" in first) return first.value;
+  if (signal?.aborted) return answer;
+  const snapshot = await loadSnapshot();
+  const saved = snapshot && pick(snapshot);
+  if (saved === undefined || (apiAnswered && !(first && "error" in first))) return answer;
+  snapshotShown = true;
+  answer.catch(() => {});   // the page already has data; a late failure is not an error to show
+  return saved;
+}
+
 export const api = {
-  cities: (signal?: AbortSignal) => request<CityInfo[]>("/api/cities", { signal }),
+  cities: (signal?: AbortSignal) => withSnapshot(request<CityInfo[]>("/api/cities", { signal }), (s) => s.cities, signal),
   forecast: (city: string, horizon: number, signal?: AbortSignal) =>
-    request<ForecastResponse>(`/api/forecast/${encodeURIComponent(city)}?horizon=${horizon}`, { signal }),
+    withSnapshot(request<ForecastResponse>(`/api/forecast/${encodeURIComponent(city)}?horizon=${horizon}`, { signal }),
+      (s) => snapshotForecast(s, city, horizon), signal),
   observed: (city: string, days: number, signal?: AbortSignal) =>
-    request<ObservedResponse>(`/api/observed/${encodeURIComponent(city)}?days=${days}`, { signal }),
+    withSnapshot(request<ObservedResponse>(`/api/observed/${encodeURIComponent(city)}?days=${days}`, { signal }),
+      (s) => snapshotObserved(s, city, days), signal),
   predictRisk: (body: { city: string; horizon: number; profile: Profile }, signal?: AbortSignal) =>
     request<RiskResponse>("/api/risk/predict", { method: "POST", body: JSON.stringify(body), signal, safeToRetry: true }),  // stores nothing
   forecastLeaderboard: (target: "AQI" | "PM2.5" | "NO2" = "AQI", signal?: AbortSignal) =>
-    request<ForecastLeaderboard>(`/api/leaderboard/forecast?target=${encodeURIComponent(target)}`, { signal }),
-  healthLeaderboard: (signal?: AbortSignal) => request<HealthLeaderboard>("/api/leaderboard/health", { signal }),
+    withSnapshot(request<ForecastLeaderboard>(`/api/leaderboard/forecast?target=${encodeURIComponent(target)}`, { signal }),
+      (s) => s.forecast_leaderboards[target], signal),
+  healthLeaderboard: (signal?: AbortSignal) =>
+    withSnapshot(request<HealthLeaderboard>("/api/leaderboard/health", { signal }), (s) => s.health_leaderboard, signal),
   hospitals: (q: HospitalQuery, signal?: AbortSignal) => {
     const where = "city" in q ? `city=${encodeURIComponent(q.city)}` : `lat=${q.lat.toFixed(3)}&lon=${q.lon.toFixed(3)}`;
     return request<HospitalsResponse>(`/api/hospitals?${where}&radius_km=${q.radiusKm}`, { signal });

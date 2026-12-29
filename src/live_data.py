@@ -11,7 +11,12 @@ How the daily values are built
 * Units: OpenAQ labels the CPCB gas readings "ppb", but they are CPCB's own units
   (ug/m3, and mg/m3 for CO). CO medians are 0.3-1.3, which is impossible in ppb
   (ambient CO is hundreds of ppb) and matches city_day.csv's 0.6-1.2 mg/m3. NO2 and
-  SO2 also match city_day.csv levels as ug/m3. So no conversion is applied.
+  SO2 also match city_day.csv levels as ug/m3. So those need no conversion.
+  In December 2026 OpenAQ relabelled the sensors (their whole history) to ug/m3 and
+  multiplied CO by 1,000; the other values did not change. CO rows labelled ug/m3 are
+  therefore divided by 1,000, and a CO file whose typical value is still impossible
+  (above ``CO_MAX_MEDIAN``) is ignored: a few leftovers under the cap would otherwise
+  set the AQI on their own.
 * Cleaning per station: negative readings, values above ``MAX_VALUE`` and runs of
   ``STUCK_HOURS`` or more identical hourly readings (a stuck sensor) are dropped, and
   so are hours where PM2.5 reads above PM10 (physically impossible; 0-7% of hours).
@@ -57,6 +62,7 @@ OUT_PATH = DATA_DIR / "processed" / "live_city_day.csv"
 # OpenAQ parameter -> city_day.csv column
 COLUMNS = {"pm25": "PM2.5", "pm10": "PM10", "no2": "NO2", "so2": "SO2", "co": "CO", "o3": "O3"}
 MAX_VALUE = {"PM2.5": 1000, "PM10": 1500, "NO2": 1000, "SO2": 1000, "CO": 50, "O3": 1000}
+CO_MAX_MEDIAN = 20             # mg/m3; real medians are 0.3-2, so a higher one means wrong units
 STUCK_HOURS = 12
 PM_MARGIN = 5                 # ug/m3 of tolerance before PM2.5 > PM10 counts as an error
 # A station-day is an outlier above max(ratio x, margin +) the other stations' median.
@@ -73,15 +79,31 @@ def _drop_stuck(s: pd.Series) -> pd.Series:
     return s.mask(run_len >= STUCK_HOURS)
 
 
+def _co_in_mg(values: pd.Series, units: pd.Series, folder: Path) -> pd.Series:
+    """CO readings in mg/m3 whichever way OpenAQ labels them (see the module docstring)."""
+    # the micro sign has two Unicode forms
+    micro = units.astype(str).str.replace("\u03bc", "\u00b5").str.startswith("\u00b5g")
+    values = values.where(~micro, values / 1000)
+    if values.median() > CO_MAX_MEDIAN:
+        print(f"WARNING {folder.parent.name}/{folder.name}: CO median {values.median():.0f} is impossible in "
+              "mg/m3 (units changed?); CO ignored for this station")
+        return values * np.nan
+    return values
+
+
 def load_station_hourly(folder: Path) -> pd.Series:
     """One sensor's cleaned hourly readings, indexed by IST hour."""
     col = COLUMNS[folder.name.split("_", 1)[1]]
-    frames = [pd.read_csv(f, usecols=["datetime_utc", "value"]) for f in sorted(folder.glob("*.csv"))]
-    df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["datetime_utc", "value"])
+    columns = ["datetime_utc", "value", "units"]
+    frames = [pd.read_csv(f, usecols=columns) for f in sorted(folder.glob("*.csv"))]
+    df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=columns)
     if df.empty:
         return pd.Series(dtype=float, index=pd.DatetimeIndex([]), name=col)
     stamp = (pd.to_datetime(df["datetime_utc"], utc=True).dt.tz_localize(None) + IST).dt.floor("h")
-    s = pd.Series(df["value"].to_numpy(dtype=float), index=stamp).groupby(level=0).mean()
+    values = df["value"].astype(float)
+    if col == "CO":
+        values = _co_in_mg(values, df["units"], folder)
+    s = pd.Series(values.to_numpy(), index=stamp).groupby(level=0).mean()
     s = s.asfreq("h")
     s = s.where((s >= 0) & (s <= MAX_VALUE[col]))
     return _drop_stuck(s).rename(col)

@@ -27,6 +27,9 @@ CITIES = {  # city centre (lat, lon)
 }
 STATIONS_PATH = ROOT / "data" / "openaq" / "stations.json"
 RECENT_DIR = ROOT / "data" / "openaq" / "recent"
+# Days fetched by the daily refresh. Long enough to pick up readings OpenAQ publishes late and
+# to rebuild recent days after a data fix; still one request per sensor (1,000 hours a page).
+REFRESH_DAYS = 30
 PARAMS = ["pm25", "pm10", "no2", "nox", "so2", "co", "o3", "nh3"]   # parameters kept from a station
 
 

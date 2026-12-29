@@ -1,7 +1,7 @@
 """Bring the live forecasts up to date: new station readings in, models refitted.
 
 Steps:
-1. ``src.openaq.fetch_recent``: the last few days of hourly readings from the stations in
+1. ``src.openaq.fetch_recent``: the last 30 days of hourly readings from the stations in
    ``data/openaq/stations.json`` (~144 requests, a few minutes). Needs only OPENAQ_API_KEY,
    not the full history, so it also runs on a fresh checkout or a server.
 2. ``src.live_data --recent``: merge the complete days into ``data/processed/live_city_day.csv``.
@@ -12,7 +12,8 @@ Steps:
    ``src.forecast_export`` saves their 30-day forecasts for the API.
 5. ``src.nowcast``: save today's readings so far; the API starts today's forecast from them.
 6. Optional (``--upload``): pack ``models/live`` and the data into one bundle and upload it
-   to Supabase Storage, where a deployed API picks it up (``src.live_bundle``).
+   to Supabase Storage, where a deployed API picks it up (``src.live_bundle``), and the saved
+   copy the site shows while the API is starting (``src.site_snapshot``).
 
 Run it once a day (``.github/workflows/refresh-live.yml`` does, on a schedule). A running API
 reloads by itself when the files change, so no restart is needed. ``--nowcast-only`` does
@@ -41,6 +42,11 @@ def run(*args: str) -> None:
     subprocess.run([sys.executable, "-u", *args], cwd=PROJECT_ROOT, check=True)
 
 
+def publish() -> None:
+    run("-m", "src.live_bundle", "upload")
+    run("-m", "src.site_snapshot", "upload")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--evaluate", action="store_true", help="rerun the model comparison first")
@@ -53,7 +59,7 @@ def main() -> None:
     if args.nowcast_only:
         run("-m", "src.nowcast", *([] if args.skip_download else ["--fetch"]))
         if args.upload:
-            run("-m", "src.live_bundle", "upload")
+            publish()
         print(f"\nToday's readings updated in {time.perf_counter() - t0:.0f}s.")
         return
     if not args.skip_download:
@@ -67,7 +73,7 @@ def main() -> None:
     if args.skip_download:
         run("-m", "src.nowcast")                  # signals from the recent files as they are
     if args.upload:
-        run("-m", "src.live_bundle", "upload")
+        publish()
     print(f"\nLive forecasts refreshed in {time.perf_counter() - t0:.0f}s.")
 
 

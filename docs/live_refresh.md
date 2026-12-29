@@ -6,7 +6,7 @@ station readings (OpenAQ), and today's forecast is nudged with the readings so f
 
 | What | How often | Where it runs | What it does |
 |---|---|---|---|
-| **Daily refresh** | daily at 02:37 IST, again at 04:37 IST as a backup (GitHub often starts scheduled runs hours late) | GitHub Actions (`.github/workflows/refresh-live.yml`) | fetches the last days of readings, merges them into the daily data, retrains the 18 live models, uploads one bundle to Supabase Storage |
+| **Daily refresh** | daily at 02:37 IST, again at 04:37 IST as a backup (GitHub often starts scheduled runs hours late) | GitHub Actions (`.github/workflows/refresh-live.yml`) | fetches the last 30 days of readings, merges them into the daily data, retrains the 18 live models, uploads one bundle to Supabase Storage, plus `site_snapshot.json`, the saved copy the site shows while the API is starting |
 | **Hourly top-up** | every `LIVE_REFRESH_MINUTES` (e.g. 60) | inside the API | downloads the newest hourly readings (about 144 requests) for today's figure; checks for a new daily bundle; reloads the forecasts |
 
 Nothing is committed daily (the models are ~25 MB and change every run), and a running API
@@ -40,10 +40,11 @@ that fails), and then checks again every `LIVE_REFRESH_MINUTES`.
 
 ## Limits
 
-- Free hosting may put the API to sleep when idle; it loads the bundle again when it wakes.
+- Free hosting puts the API to sleep when idle; it loads the bundle again when it wakes. Until then the
+  site shows the saved copy from the last daily refresh (forecasts, measurements, leaderboards).
 - OpenAQ allows about 2,000 requests an hour. One refresh is about 144, so hourly is well within it.
-- The daily job only adds the last 6 days to the saved daily data. If it fails for more than
-  4 days in a row, the days in between stay empty (the models interpolate short gaps).
+- The daily job rebuilds the last 30 days of the saved daily data, so a few failed nights repair
+  themselves. Days OpenAQ never received stay empty (the models interpolate short gaps).
 - The model comparison (`--evaluate`) needs the Kaggle file and is run by hand, not by the job.
 - The two OpenAQ-dependent steps log a warning and carry on if OpenAQ is down; the API keeps
   serving the last forecasts it has.

@@ -307,3 +307,46 @@ def test_consistency_check_flags_pm25_above_aqi():
     out = {"cities": {"A": {"values": {"aqi": [60.0] * 3, "pm25": [150.0, 20.0, 20.0]}},     # PM2.5 150 -> ~300
                       "B": {"values": {"aqi": [300.0] * 3, "pm25": [100.0] * 3}}}}           # fine: PM10 may lead
     assert inconsistent_days(out) == {"A": 1}
+
+
+# ------------------------------------------------------------------ models that end on different days
+
+class FakeForecaster:
+    def __init__(self, col, last, max_horizon=30):
+        self.col, self.last_train_date, self.meta = col, pd.Timestamp(last), {"max_horizon": max_horizon}
+
+    def forecast(self, horizon):
+        dates = pd.date_range(self.last_train_date + pd.Timedelta(days=1), periods=horizon)
+        return pd.DataFrame({"date": dates, self.col: dates.dayofyear.astype(float)})   # value = its own day
+
+
+def test_forecasts_from_different_origins_are_matched_by_date():
+    """27 Dec 2026 had PM2.5 but no AQI in every city, which stopped the nightly refresh."""
+    from src.model_store import combine_forecasts
+    out = combine_forecasts([FakeForecaster("aqi", "2026-03-01"), FakeForecaster("pm25", "2026-03-05"),
+                             FakeForecaster("no2", "2026-03-05")], 30)
+    assert out["date"].iloc[0] == pd.Timestamp("2026-03-06") and len(out) == 26
+    assert (out["aqi"] == out["pm25"]).all() and (out["aqi"] == out["no2"]).all()   # same day in every column
+    same = combine_forecasts([FakeForecaster("aqi", "2026-03-01"), FakeForecaster("pm25", "2026-03-01")], 7)
+    assert len(same) == 7
+    far = combine_forecasts([FakeForecaster("aqi", "2026-03-01"), FakeForecaster("pm25", "2026-05-01")], 7)
+    assert list(far.columns) == ["date", "aqi"]
+
+
+# ------------------------------------------------------------------ saved copy for the site
+
+def test_site_snapshot_matches_the_api(tmp_path):
+    from src import site_snapshot
+    from src.model_store import saved_cities
+    if not saved_cities("AQI", "live"):
+        pytest.skip("no live models")
+    snap = json.loads(site_snapshot.write(tmp_path / "s.json").read_text(encoding="utf-8"))
+    with TestClient(app) as client:
+        if client.app.state.models.source != "live":
+            pytest.skip("API serves the 2015-2020 models")
+        assert snap["cities"] == client.get("/api/cities").json()
+        for city in ("Delhi", "Hyderabad"):
+            assert snap["forecasts"][city] == client.get(f"/api/forecast/{city}?horizon=30").json()
+            assert snap["observed"][city] == client.get(f"/api/observed/{city}?days=30").json()
+        assert snap["forecast_leaderboards"]["PM2.5"] == client.get("/api/leaderboard/forecast?target=PM2.5").json()
+        assert snap["health_leaderboard"] == client.get("/api/leaderboard/health").json()

@@ -7,7 +7,7 @@ name: Refresh live forecasts
 on:
   # GitHub starts scheduled runs late when it is busy: the old 06:00 IST slot ran at 11:30-13:00
   # IST. So: start soon after midnight IST (yesterday is complete) and run again two hours
-  # later as a backup. A second run is harmless: it re-downloads the last six days, so it also
+  # later as a backup. A second run is harmless: it re-downloads the last 30 days, so it also
   # fills in readings the first run was too early for.
   schedule:
     - cron: "7 21 * * *"    # 21:07 UTC = 02:37 IST
@@ -39,8 +39,8 @@ jobs:
       - name: Install the pinned libraries (CPU-only torch)
         run: pip install -r requirements.lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
-      # The previous bundle holds the daily data up to yesterday; the refresh only adds the
-      # last few days to it. The first run has no bundle yet and starts from the repository.
+      # The previous bundle holds the daily data up to yesterday; the refresh rebuilds the
+      # last 30 days of it. The first run has no bundle yet and starts from the repository.
       - name: Download the previous bundle
         run: python -m src.live_bundle sync || echo "No previous bundle, starting from the repository files"
 

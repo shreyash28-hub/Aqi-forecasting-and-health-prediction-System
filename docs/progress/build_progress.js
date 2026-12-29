@@ -226,7 +226,7 @@ const REMAINING = [
   ["Health models: move to real-world health data", "You", "Choose and share the dataset; then retrain and re-evaluate the health-risk models on it"],
   ["Air-quality assistant", "Later", "Removed from the site for now; to be rebuilt when you decide to return to it"],
   ["Live models: recheck the near-ties", "Me (March 2027)", "Rerun the comparison with two winters of data; settles AQI Lucknow and Hyderabad, PM2.5 Chennai and NO2 Delhi"],
-  ["Deployment: keep an eye on it", "You", "Free Render plan sleeps after 15 min idle (first visit ~1 min); open the site once before a demo, or switch to Starter ($7/month)"],
+  ["Deployment: keep an eye on it", "You", "Free Render plan sleeps after 15 min idle; the site then shows the last saved forecast, but risk estimates and signed-in pages wait a minute or two. Starter ($7/month) removes the wait"],
   ["Frontend redesign", "Your references", "Current look judged too generic; waiting for website references to restyle the real site"],
 ];
 
@@ -245,6 +245,7 @@ const IMPROVEMENTS = [
 
 const CHANGE_LOG = [
   // newest first: [date, summary]
+  ["29 Dec 2026", "Live-data faults fixed: OpenAQ had changed the units of its CO readings, which pushed some AQI values far too high (Hyderabad showed 300 on 28 Dec instead of 75); the nightly refresh no longer fails after a gap in the station data, and rebuilds the last 30 days each night. 24-26 Dec stays empty because the source has almost no readings for those days. The dashboard now says today for today's figures, and the site shows the last saved forecast while the API is starting."],
   ["29 Dec 2026", "Repository cleaned up for professional use: old documents archived outside the project; all code, notebooks and results kept."],
   ["22 Nov 2026", "Delhi's live AQI forecast switched to SARIMA by the team's choice (it is the best Delhi model on the 2015-2020 data; on the live data XGBoost has slightly lower error). The Models page shows it as the team's choice, and the nightly refresh keeps it."],
   ["16 Nov 2026", "Site looked down after idle periods (the free API server sleeps): it is now pinged every 10 minutes to stay awake, and the site retries and shows a \"starting\" notice instead of empty boxes while it wakes."],

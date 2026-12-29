@@ -342,11 +342,26 @@ def forecast_air(city: str, horizon: int = 7, source: str = "history") -> pd.Dat
     Pollutant columns are omitted when no model is saved for that city; the health
     predictor then falls back to its AQI-only model.
     """
-    out = load_forecaster(city, "AQI", source).forecast(horizon)
-    for target in ("PM2.5", "NO2"):
-        if city in saved_cities(target, source):
-            fc = load_forecaster(city, target, source).forecast(horizon)
-            if not fc["date"].equals(out["date"]):
-                raise ValueError(f"{city}: {target} forecast dates don't line up with AQI's")
-            out[TARGETS[target]] = fc[TARGETS[target]].to_numpy()
-    return out
+    targets = ["AQI"] + [t for t in ("PM2.5", "NO2") if city in saved_cities(t, source)]
+    return combine_forecasts([load_forecaster(city, t, source) for t in targets], horizon)
+
+
+def combine_forecasts(forecasters: list[Forecaster], horizon: int) -> pd.DataFrame:
+    """One city's AQI and pollutant forecasts (AQI first) side by side: date, aqi, pm25, no2.
+
+    The models can end on different days: after a gap in the station data, a day can have
+    PM2.5 but too few hours for an AQI. Only days every model covers are kept, so the result
+    then starts later and may be shorter than ``horizon``. A pollutant whose model shares no
+    day with the AQI model is left out.
+    """
+    aligned = len({fc.last_train_date for fc in forecasters}) == 1
+    out = None
+    for fc in forecasters:
+        df = fc.forecast(horizon if aligned else fc.meta["max_horizon"])
+        if out is None:
+            out = df
+            continue
+        both = out.merge(df, on="date")
+        if len(both):
+            out = both
+    return out.iloc[:horizon].reset_index(drop=True)

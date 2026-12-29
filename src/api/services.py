@@ -23,7 +23,7 @@ from src.data_loader import PROJECT_ROOT, TARGETS
 from src.health.data import CATEGORIES, PERSON_NUMERIC, load_health_dataset, score_to_level
 from src.health.store import HealthRiskPredictor, load_health_predictor
 from src.forecast_export import EXPORT_PATH, load_export
-from src.model_store import Forecaster, deployed_choice, load_forecaster, registry_path, saved_cities
+from src.model_store import Forecaster, combine_forecasts, deployed_choice, load_forecaster, registry_path, saved_cities
 from src.nowcast import NOWCAST_PATH, apply_signals, load_signals, stale_pollutants
 from src.preprocessing import TEST_DAYS
 
@@ -68,12 +68,8 @@ def _forecasts_from_models(source: str) -> tuple[dict, dict]:
         for city in saved_cities(target, source):
             forecasters[(target, city)] = load_forecaster(city, target, source)
     for city in saved_cities("AQI", source):
-        df = forecasters[("AQI", city)].forecast(MAX_HORIZON)
-        for target in ("PM2.5", "NO2"):
-            fc = forecasters.get((target, city))
-            if fc is not None:
-                df[TARGETS[target]] = fc.forecast(MAX_HORIZON)[TARGETS[target]].to_numpy()
-        forecasts[city] = df
+        forecasts[city] = combine_forecasts(
+            [forecasters[(t, city)] for t in ("AQI", "PM2.5", "NO2") if (t, city) in forecasters], MAX_HORIZON)
     return forecasters, forecasts
 
 

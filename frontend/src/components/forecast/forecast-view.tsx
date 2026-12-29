@@ -8,7 +8,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { AppFooter } from "@/components/layout/footer";
 import { CategoryChip, ErrorState, Panel, PanelTitle } from "@/components/common";
 import { CityTabs } from "@/components/dashboard/sections";
-import { useCityForecasts } from "@/components/dashboard/use-dashboard-data";
+import { useCityForecasts, useReloadWhenReady } from "@/components/dashboard/use-dashboard-data";
 import { TrendChart, TrendLegend, type TrendPoint } from "@/components/charts/trend-chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useChartColors } from "@/components/theme/theme-provider";
@@ -40,6 +40,7 @@ export function ForecastView() {
 
   const forecasts = useCityForecasts();
   const observed = useAsync((signal) => api.observed(city, PAST_DAYS, signal), [city]);
+  useReloadWhenReady(observed.retry);
   const boards = useAsync<Boards>(async (signal) => {
     const [aqi, pm25, no2] = await Promise.all(TARGETS.map((t) => api.forecastLeaderboard(t.key, signal)));
     return { AQI: aqi, "PM2.5": pm25, NO2: no2 };

@@ -27,3 +27,6 @@ data/openaq/recent/
 
 # Personal prep notes, kept on this computer only (never pushed)
 docs/interview/
+
+# saved copy for the site, uploaded by the nightly refresh
+data/processed/site_snapshot.json
