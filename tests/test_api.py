@@ -57,8 +57,10 @@ def test_forecast_matches_saved_models(client, horizon):
             expected, _ = floor_to_pollutants(expected, skip=stale_pollutants(signals["Delhi"]))
         # models a day or two old: the forecast starts today, not on a day already past
         today = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize()
-        first = max(first, today)
-        expected = expected[expected["date"] >= first]
+        upcoming = expected[expected["date"] >= today]
+        if len(upcoming):          # nothing left (a checkout with old models): served as stored
+            expected = upcoming
+            first = max(first, today)
     expected = expected.iloc[:horizon]
     # all of the horizon, or what is left of the stored 30 days when the models are older
     assert len(body["days"]) == len(expected) >= 1
