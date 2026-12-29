@@ -1,183 +1,149 @@
-# AQI Forecasting Driven Health Prediction System
+# Airware
 
-See `CLAUDE.md` for full project context.
+[![Tests](https://github.com/shreyash28-hub/Aqi-forecasting-and-health-prediction-System/actions/workflows/tests.yml/badge.svg)](https://github.com/shreyash28-hub/Aqi-forecasting-and-health-prediction-System/actions/workflows/tests.yml)
 
-## Setup
+Airware forecasts air quality up to 30 days ahead for six Indian cities and turns the forecast
+into a day-by-day health-risk estimate for each user.
 
-```bash
+**[Open the live site](https://aqi-forecasting-and-health-predicti.vercel.app)** ·
+[API docs](https://airware-api.onrender.com/docs) (the API sleeps when idle, so its first
+response can take up to a minute)
+
+![Airware dashboard showing the 7-day AQI forecast for Bengaluru](docs/images/dashboard.png)
+
+## What it does
+
+- **Air-quality forecasts:** AQI, PM2.5 and NO2 for Delhi, Bengaluru, Chennai, Hyderabad, Lucknow
+  and Ahmedabad, retrained every night and adjusted during the day with the latest station readings.
+- **Personal health risk:** a saved health profile and the forecast give a risk level (Low, Moderate,
+  High or Severe), a score and a confidence for each day.
+- **Hospital map:** nearby hospitals with contact details, shown when the risk is high.
+- **Model leaderboards:** every model's error on the site, next to a simple baseline.
+
+Forecasts, leaderboards and the hospital map are public. Only the health profile, risk estimates
+and history need an account.
+
+> Risk results are estimates for decision support, not a medical diagnosis.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[CPCB station readings<br/>via OpenAQ] --> B[Nightly refresh<br/>GitHub Actions]
+    B -->|models and forecasts| C[Supabase Storage]
+    C --> D[FastAPI on Render]
+    A -->|today's readings| D
+    D --> E[Next.js site on Vercel]
+    E -->|sign-in| F[Supabase Auth]
+    D <-->|profiles and history| G[Supabase Postgres<br/>row-level security]
+```
+
+| Part | Built with |
+|---|---|
+| Site | Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, ECharts, Leaflet |
+| API | FastAPI, Python 3.12 |
+| Forecasting | statsmodels (ARIMA, SARIMA, Holt-Winters), Prophet, XGBoost, PyTorch (LSTM) |
+| Health risk | scikit-learn (Random Forest, MLP), XGBoost |
+| Database and sign-in | Supabase (PostgreSQL, Auth, row-level security) |
+
+## Results
+
+### AQI forecasting
+
+Average error (RMSE, in AQI points; lower is better) over six separate 30-day test periods per
+city, on 2015-2020 data. The baseline is the best of three simple rules, such as repeating the
+last measured value.
+
+| City | Best model | Error | Baseline error | Improvement |
+|---|---|---|---|---|
+| Delhi | SARIMA | 69.2 | 98.9 | 30% |
+| Lucknow | Prophet | 55.9 | 83.2 | 33% |
+| Ahmedabad | Holt-Winters | 57.4 | 60.7 | 5% |
+| Chennai | ARIMA | 37.4 | 42.9 | 13% |
+| Bengaluru | SARIMA | 19.3 | 25.5 | 24% |
+| Hyderabad | Prophet | 22.4 | 25.9 | 14% |
+
+The live site uses separate models trained on data since February 2025. Their current scores are
+on the [Models page](https://aqi-forecasting-and-health-predicti.vercel.app/models).
+
+### Health risk
+
+Scores on a held-out 20% of the training dataset. The dataset is a constructed one, so they show how
+well the models learned it, not how accurate they are for real patients
+([details](data/README.md)).
+
+| Model | Risk level: weighted F1 | Risk score: RMSE | Risk score: R² |
+|---|---|---|---|
+| **MLP (used)** | **0.873** | **0.198** | **0.986** |
+| XGBoost | 0.858 | 0.296 | 0.968 |
+| Random Forest | 0.845 | 0.403 | 0.940 |
+
+### Known limits
+
+- Winter is harder to forecast: in most cities, errors in the November to February tests were well
+  above those for April to October ([winter test](reports/forecasting/live/winter.md)).
+- City values are averages over a selection of CPCB stations, so they can differ from the official
+  city AQI.
+- The site uses India's CPCB scale, which gives different numbers from the US scale many apps use.
+
+## Run it locally
+
+You need Python 3.12 and Node.js 22 or later. The commands are for Windows PowerShell.
+
+**1. API**
+
+```powershell
 python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+venv\Scripts\pip install -r requirements.lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
+copy .env.example .env
+venv\Scripts\python -m uvicorn src.api.main:app --port 8000
 ```
 
-## AQI forecasting pipeline
+The API runs at `http://localhost:8000/docs`. The models in the repository are an older copy; for
+current forecasts, set `LIVE_BUNDLE_URL` in `.env` to the address in [`render.yaml`](render.yaml).
 
-```bash
-python -m src.data_loader        # sanity-check the cleaned per-city series
-python -m src.run_forecasting    # 6 cities x 6 windows x all models, parallel (~10 min on CPU)
-python -m src.run_forecasting --cities Delhi Lucknow --models ARIMA Prophet --windows 2
-python -m src.train_final_models # retrain each city's winner on full history, save to models/aqi/
-```
+**2. Site** (in a second terminal)
 
-`city_day.csv` (and `city_hour.csv`, used to recompute Ahmedabad's AQI without CO) are
-extracted from `data/Aqi.zip` automatically on first use.
-
-Evaluation: every model is scored on 6 non-overlapping 30-day test windows per city
-(rolling origin, 120 days apart; window 0 = the final 30 days) against three naive
-baselines. The LSTM is averaged over seeds 42, 43 and 44.
-
-| Path | Contents |
-|---|---|
-| `src/data_loader.py` | Load `city_day.csv`, filter to 6 cities, interpolate short gaps |
-| `src/aqi.py` | CPCB AQI sub-indices; recompute daily AQI from hourly data (used for Ahmedabad without CO) |
-| `src/preprocessing.py` | ADF/KPSS, ACF + STL seasonality checks, log transform, rolling-origin splits |
-| `src/evaluation.py` | RMSE / MSE / MAE / MAPE |
-| `src/models/` | Baselines, ARIMA/SARIMA/Holt-Winters, XGBoost, LSTM (PyTorch), Prophet |
-| `src/run_forecasting.py` | Runs everything, writes `reports/forecasting/` and `reports/figures/` |
-| `src/train_final_models.py` | Retrains each city's multi-window winner on its full history and saves it |
-| `src/model_store.py` | Save/load the deployed models; `load_forecaster(city).forecast(7 or 30)` |
-
-Outputs: `metrics.csv` (per window), `multiwindow_summary.csv` (win rates, mean metrics),
-`lstm_seed_runs.csv`, `leaderboard.json`, `forecasts.csv` and `stationarity.csv`, plus the
-generated `summary.md`. The written analysis is in `reports/forecasting/findings.md`.
-
-### Saved models (`models/aqi/`)
-
-One folder per city with the winning model (lowest mean RMSE over the multi-window
-evaluation), retrained on the city's full history, in its native format:
-statsmodels results via joblib (ARIMA, SARIMA, Holt-Winters), XGBoost `save_model`
-(`.ubj`), PyTorch `state_dict` per seed (LSTM, served as a 3-seed average) and Prophet's
-JSON serialization. `metadata.json` holds the config, training span, forecast origin,
-evaluation metrics and library versions; `registry.json` indexes all cities.
-
-```python
-from src.model_store import load_forecaster
-load_forecaster("Delhi").forecast(7)   # DataFrame of date, aqi. No retraining.
-```
-
-Pickled statsmodels models are only guaranteed to load with the library versions in
-`metadata.json`, so the backend should pin the same versions (see `requirements.txt`).
-If a load fails after an upgrade, rerun `python -m src.train_final_models`.
-
-## Pollutant forecasts (PM2.5, NO2)
-
-The same evaluation and deployment pipeline runs for PM2.5 and NO2, which the health
-model uses alongside AQI (the only pollutants with usable history in all six cities):
-
-```bash
-python -m src.run_forecasting --target PM2.5      # -> reports/forecasting/pm25/
-python -m src.run_forecasting --target NO2        # -> reports/forecasting/no2/
-python -m src.train_final_models --target PM2.5   # -> models/pm25/
-python -m src.train_final_models --target NO2     # -> models/no2/
-```
-
-If no model beats the best naive baseline on mean RMSE for a city, the baseline itself is
-deployed (currently Hyderabad PM2.5 and Ahmedabad NO2). `forecast_air(city, horizon)`
-returns AQI, PM2.5 and NO2 forecasts together.
-
-## Health-risk models
-
-```bash
-python -m src.health.train      # train, evaluate, select and save (~3-10 min on CPU)
-python -m src.health.backtest   # health models fed real forecasts vs measured air
-```
-
-Random Forest, XGBoost and an MLP are trained for the risk level (classification,
-selected by weighted F1) and the risk score (regression, selected by RMSE). Selection
-uses 5-fold stratified CV on an 80% split; the 20% test split gives the reported
-metrics; each winner is then refitted on all rows and saved to `models/health/`
-(preprocessor via joblib, estimator via joblib or XGBoost `.ubj`).
-
-Two variants are deployed: **profile + AQI + PM2.5 + NO2** (primary) and **profile + AQI**
-(fallback when a pollutant forecast is missing). Results: `reports/health/summary.md`
-and `reports/health/forecast_backtest.md`.
-
-```python
-from src.model_store import forecast_air
-from src.health.store import load_health_predictor
-risk = load_health_predictor().predict(profile, forecast_air("Delhi", 7))
-```
-
-Per day it returns `risk_level` (classifier, the headline), `confidence` and
-`p_low..p_severe`, `risk_score`, and the boundary rule's outputs: `borderline` (the
-score implies a neighbouring level), `risk_range` (e.g. `Moderate-High`) and
-`alert_level` (the higher level, used for High/Severe actions such as the hospital map).
-
-| Path | Contents |
-|---|---|
-| `src/health/data.py` | Dataset loading, feature sets, excluded (leaky) columns, category lists |
-| `src/health/models.py` | Preprocessing + Random Forest / XGBoost / MLP builders |
-| `src/health/train.py` | CV selection, test evaluation, boundary-rule evaluation, final refit and save |
-| `src/health/store.py` | Save/load; `HealthRiskPredictor.predict(profile, air_forecast)` |
-| `src/health/backtest.py` | Health models on forecast inputs vs measured air |
-
-## API (FastAPI)
-
-```bash
-uvicorn src.api.main:app --reload     # http://localhost:8000/docs (interactive docs)
-python -m pytest tests -q             # API tests
-```
-
-All saved models load once at startup (~20 s) and each city's 30-day forecast is cached,
-so requests are fast. Configuration comes from the environment or `.env` (see
-`.env.example`): `ALLOWED_ORIGINS` for CORS, `SUPABASE_URL` + `SUPABASE_ANON_KEY` to enable
-accounts.
-
-Public endpoints (no sign-in):
-
-| Method | Path | Returns |
-|---|---|---|
-| GET | `/api/health` | Status, number of loaded models, startup time |
-| GET | `/api/cities` | Cities, forecast origin date, deployed model per target |
-| GET | `/api/forecast/{city}?horizon=7` | Daily AQI (+ CPCB category), PM2.5, NO2 for 1-30 days |
-| POST | `/api/risk/predict` | Per-day risk level, confidence, probabilities, score, borderline/range/alert level, summary (incl. `show_hospitals`), disclaimer |
-| GET | `/api/profile/schema` | Profile fields, allowed values, training ranges, defaults |
-| GET | `/api/leaderboard/forecast?target=AQI` | Multi-window ranking and deployed model per city (AQI, PM2.5, NO2) |
-| GET | `/api/leaderboard/health` | Health model rankings (CV + test), selected models, boundary-rule stats |
-
-Signed-in endpoints (`Authorization: Bearer <Supabase access token>`, obtained by the
-frontend via supabase-js). Database calls are made with the user's own token, so Row
-Level Security keeps each user's data private:
-
-| Method | Path | Does |
-|---|---|---|
-| GET / PUT | `/api/me/profile` | Read / save the user's profile (plus last city) |
-| POST | `/api/me/risk` | Predict with the saved profile (`city`, `horizon`) and save the run to history |
-| GET | `/api/me/history?limit=20` | Past runs with summaries |
-| GET / DELETE | `/api/me/history/{id}` | One run day by day / delete it |
-
-`python scripts/check_accounts_live.py` runs this flow against the real Supabase project
-with a test user (you type its email and password; create it in the dashboard with
-"Auto Confirm User").
-
-Profile fields (snake_case, matching the planned `profiles` table): `age`, `gender`,
-`condition`, `smoker`, `occupation`, `area_type`, `mask_usage` and `outdoor_hours` are
-required. The exposure fields are required because filling them with typical values badly
-understated risk. `bmi`, `exercise_hours` and `family_history` are optional and filled with
-typical values when missing (listed in the response's `imputed_fields`).
-
-## Frontend (Next.js)
-
-The Airware web app lives in `frontend/` (setup and structure in `frontend/README.md`).
-With the API running on port 8000:
-
-```bash
+```powershell
 cd frontend
 npm install
-npm run dev        # http://localhost:3000  (landing page; dashboard at /dashboard)
+npm run dev
 ```
 
-## Database (Supabase)
+The site runs at `http://localhost:3000`. Accounts need a Supabase project: see
+[`supabase/README.md`](supabase/README.md).
 
-Setup steps are in `supabase/README.md`; the schema (tables + row-level security) is
-`supabase/migrations/0001_init.sql`, run once in the Supabase SQL editor. Keys go in a
-local `.env` (template: `.env.example`, git-ignored).
+**3. Tests**
 
-## Progress report
-
-`docs/Project_Progress.docx` summarises work done, key results and work remaining. It's
-generated from `docs/progress/build_progress.js` (edit the CONTENT section, then run):
-
-```bash
-cd docs/progress && npm install && node build_progress.js
+```powershell
+venv\Scripts\python -m pytest tests -q
 ```
+
+The tests expect the current models, so set `LIVE_BUNDLE_URL` in the terminal and run
+`venv\Scripts\python -m src.live_bundle sync` first. GitHub runs them on every push, along with the
+site's lint, type check and build.
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `src/` | Data loading, forecasting, live refresh |
+| `src/health/` | Health-risk models |
+| `src/api/` | FastAPI backend |
+| `frontend/` | Next.js site ([README](frontend/README.md)) |
+| `models/` | Saved models |
+| `reports/` | Evaluation results and written findings |
+| `notebooks/` | Model analysis |
+| `supabase/` | Database schema and setup |
+| `tests/` | Backend tests |
+
+**More documentation:** [pipelines and API reference](docs/pipelines.md) ·
+[live refresh](docs/live_refresh.md) · [deployment](docs/deployment.md) ·
+[forecasting findings](reports/forecasting/findings.md) · [datasets](data/README.md)
+
+## Data sources
+
+- Air quality: Central Pollution Control Board (CPCB) stations, through [OpenAQ](https://openaq.org) and the
+  [Air Quality Data in India (2015-2020)](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india)
+  dataset on Kaggle.
+- Hospitals and maps: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).

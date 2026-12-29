@@ -5,7 +5,7 @@ Lucide React. Design spec: `../docs/frontend_design.md`.
 
 ## Run locally
 
-Start the FastAPI backend from the repo root first (models load in about 20 s):
+Start the FastAPI backend from the repo root first:
 
 ```bash
 venv\Scripts\python -m uvicorn src.api.main:app --port 8000
@@ -34,7 +34,7 @@ npm run dev        # http://localhost:3000
 | `/history`, `/history/[id]` | Saved estimates, detail view, delete (signed in) |
 | `/models?tab=AQI` | Model leaderboards: AQI, PM2.5, NO2, health risk |
 | `/hospitals?city=Delhi` | Nearby hospitals on a Leaflet map with contact details (also on My risk at High/Severe) |
-| `/forecast` | Placeholder, built later |
+| `/forecast?city=Delhi` | 30-day forecast with recent measurements, typical errors and a day-by-day table |
 
 Sign-in needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
 `.env.local` (the public anon key only, never the service-role key).
