@@ -11,7 +11,7 @@ const {
 // =========================================================================== CONTENT
 
 const LAST_UPDATED = "29 December 2026";
-const LATEST_COMMIT = "e828f09 Rewrite the README as a project overview";
+const LATEST_COMMIT = "f48b081 Match city AQI to CPCB";
 
 const AT_A_GLANCE = [
   // [area, status, note]
@@ -233,7 +233,7 @@ const HEALTH_RESULTS = [
 
 const REMAINING = [
   // [task, needs, notes]
-  ["Live data: more stations per city", "In progress", "Compare all six cities with the official CPCB figures, then retrain the live models and refresh the backup copies in the repository"],
+  ["Live models: eight suggested switches", "You", "The all-station data suggests a different model for eight city forecasts; every city keeps its current model until you decide"],
   ["Health models: move to real-world health data", "You", "Choose and share the dataset; then retrain and re-evaluate the health-risk models on it"],
   ["Air-quality assistant", "Later", "Removed from the site for now; to be rebuilt when you decide to return to it"],
   ["Live models: recheck the near-ties", "Me (March 2027)", "Rerun the comparison with two winters of data; settles AQI Lucknow and Hyderabad, PM2.5 Chennai and NO2 Delhi"],
@@ -255,6 +255,7 @@ const IMPROVEMENTS = [
 
 const CHANGE_LOG = [
   // newest first: [date, summary]
+  ["29 Dec 2026", "Backup copy of the live models in the repository renewed (it dated from October), and the README screenshot retaken."],
   ["29 Dec 2026", "City AQI now follows CPCB's own method, using every CPCB station in each city instead of 4: checked on 3,604 city-days, the average distance from CPCB's figure falls from 13.1 to 3.8 points (Delhi in winter: 37 to 6). Live models retested and retrained on the new data; approved and published."],
   ["29 Dec 2026", "Render and Vercel are set to go live only after the GitHub tests pass; an empty notebook removed; outdated details in this report corrected."],
   ["29 Dec 2026", "README rewritten as a project overview with a screenshot, results, known limits and setup steps; technical reference moved to docs/pipelines.md."],

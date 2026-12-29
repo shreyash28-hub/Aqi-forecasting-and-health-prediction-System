@@ -1,98 +1,98 @@
 {
  "Delhi": {
-  "date": "2026-10-31",
-  "as_of": "2026-10-31T10:00:00",
+  "date": "2026-12-29",
+  "as_of": "2026-12-29T13:00:00",
   "aqi": {
-   "value": 111.27,
-   "hours": 11
+   "value": 184.79,
+   "hours": 14
   },
   "pm25": {
-   "value": 61.12,
-   "hours": 11
+   "value": 89.29,
+   "hours": 13
   },
   "no2": {
-   "value": 27.24,
-   "hours": 11
+   "value": 26.88,
+   "hours": 13
   }
  },
  "Bengaluru": {
-  "date": "2026-10-31",
-  "as_of": "2026-10-31T10:00:00",
+  "date": "2026-12-29",
+  "as_of": "2026-12-29T12:00:00",
   "aqi": {
-   "value": 107.04,
-   "hours": 11
+   "value": 70.32,
+   "hours": 13
   },
   "pm25": {
-   "value": 49.98,
-   "hours": 11
+   "value": 25.36,
+   "hours": 13
   },
   "no2": {
-   "value": 15.4,
-   "hours": 11
+   "value": 21.59,
+   "hours": 13
   }
  },
  "Chennai": {
-  "date": "2026-10-31",
-  "as_of": "2026-10-31T10:00:00",
+  "date": "2026-12-29",
+  "as_of": "2026-12-29T12:00:00",
   "aqi": {
-   "value": 98.26,
-   "hours": 11
+   "value": 57.24,
+   "hours": 13
   },
   "pm25": {
-   "value": 36.23,
-   "hours": 11
+   "value": 15.17,
+   "hours": 13
   },
   "no2": {
-   "value": 9.81,
-   "hours": 11
+   "value": 12.81,
+   "hours": 13
   }
  },
  "Hyderabad": {
-  "date": "2026-10-31",
-  "as_of": "2026-10-31T10:00:00",
+  "date": "2026-12-29",
+  "as_of": "2026-12-29T12:00:00",
   "aqi": {
-   "value": 59.81,
-   "hours": 11
+   "value": 63.68,
+   "hours": 13
   },
   "pm25": {
-   "value": 23.17,
-   "hours": 11
+   "value": 26.17,
+   "hours": 13
   },
   "no2": {
-   "value": 6.7,
-   "hours": 11
+   "value": 10.81,
+   "hours": 13
   }
  },
  "Lucknow": {
-  "date": "2026-10-31",
-  "as_of": "2026-10-31T10:00:00",
+  "date": "2026-12-29",
+  "as_of": "2026-12-29T12:00:00",
   "aqi": {
-   "value": 41.8,
-   "hours": 11
+   "value": 220.15,
+   "hours": 13
   },
   "pm25": {
-   "value": 3.99,
-   "hours": 11
+   "value": 84.12,
+   "hours": 13
   },
   "no2": {
-   "value": 19.69,
-   "hours": 11
+   "value": 27.45,
+   "hours": 13
   }
  },
  "Ahmedabad": {
-  "date": "2026-10-31",
-  "as_of": "2026-10-31T10:00:00",
+  "date": "2026-12-29",
+  "as_of": "2026-12-29T12:00:00",
   "aqi": {
-   "value": 101.19,
-   "hours": 11
+   "value": 111.73,
+   "hours": 13
   },
   "pm25": {
-   "value": 37.74,
-   "hours": 11
+   "value": 45.85,
+   "hours": 13
   },
   "no2": {
-   "value": 21.95,
-   "hours": 11
+   "value": 32.03,
+   "hours": 13
   }
  }
 }

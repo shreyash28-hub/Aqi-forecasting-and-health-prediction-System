@@ -1,5 +1,5 @@
 # Run the tests on every push and pull request, against the live models the site serves (the
-# public bundle from the nightly refresh; the copy in the repository is much older). Needs no
+# public bundle from the nightly refresh; the copy in the repository is a backup). Needs no
 # secrets. Render waits for these jobs before it deploys
 # (render.yaml); if you rename a job, update Vercel's Deployment Checks too (docs/deployment.md).
 name: Tests

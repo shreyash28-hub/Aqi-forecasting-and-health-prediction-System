@@ -10,7 +10,10 @@ station readings (OpenAQ), and today's forecast is nudged with the readings so f
 | **Hourly top-up** | every `LIVE_REFRESH_MINUTES` (e.g. 60) | inside the API | downloads the newest hourly readings (about 540 requests, 11 minutes, each city saved as soon as it is done) for today's figure; checks for a new daily bundle; reloads the forecasts |
 
 Nothing is committed daily (the models are ~25 MB and change every run), and a running API
-reloads by itself when its files change, so no redeploy or restart is needed.
+reloads by itself when its files change, so no redeploy or restart is needed. The copy in the repository is a backup, used only if the bundle
+can't be downloaded (last updated 29 Dec 2026). To renew it, run `python -m src.live_bundle sync` with
+`LIVE_BUNDLE_URL` set, run the tests, and commit `models/live` and `data/processed/live_*`. Do this
+whenever a city's deployed model changes.
 
 ## On your own computer
 

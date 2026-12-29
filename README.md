@@ -9,7 +9,7 @@ into a day-by-day health-risk estimate for each user.
 [API docs](https://airware-api.onrender.com/docs) (the API sleeps when idle, so its first
 response can take up to a minute)
 
-![Airware dashboard showing the 7-day AQI forecast for Bengaluru](docs/images/dashboard.png)
+![Airware dashboard showing the 7-day AQI forecast for Delhi](docs/images/dashboard.png)
 
 ## What it does
 
@@ -82,8 +82,8 @@ well the models learned it, not how accurate they are for real patients
 
 - Winter is harder to forecast: in most cities, errors in the November to February tests were well
   above those for April to October ([winter test](reports/forecasting/live/winter.md)).
-- City values are averages over a selection of CPCB stations, so they can differ from the official
-  city AQI.
+- City values use every CPCB station available on OpenAQ (97 of 111). Measured daily AQI differs from
+  CPCB's figure by 3.8 points on average ([comparison](reports/live_aqi_vs_cpcb.md)); forecasts differ by more.
 - The site uses India's CPCB scale, which gives different numbers from the US scale many apps use.
 
 ## Run it locally
@@ -99,8 +99,8 @@ copy .env.example .env
 venv\Scripts\python -m uvicorn src.api.main:app --port 8000
 ```
 
-The API runs at `http://localhost:8000/docs`. The models in the repository are an older copy; for
-current forecasts, set `LIVE_BUNDLE_URL` in `.env` to the address in [`render.yaml`](render.yaml).
+The API runs at `http://localhost:8000/docs`. The models in the repository are a backup copy from
+28 December 2026; for current forecasts, set `LIVE_BUNDLE_URL` in `.env` to the address in [`render.yaml`](render.yaml).
 
 **2. Site** (in a second terminal)
 
@@ -119,9 +119,8 @@ The site runs at `http://localhost:3000`. Accounts need a Supabase project: see
 venv\Scripts\python -m pytest tests -q
 ```
 
-The tests expect the current models, so set `LIVE_BUNDLE_URL` in the terminal and run
-`venv\Scripts\python -m src.live_bundle sync` first. GitHub runs them on every push, along with the
-site's lint, type check and build.
+They work with the models in the repository. GitHub runs them on every push against the current live
+models, along with the site's lint, type check and build.
 
 ## Project layout
 

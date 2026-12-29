@@ -2,164 +2,164 @@
   "task": "pm25_forecast",
   "target": "PM2.5",
   "source": "live",
-  "updated_at": "2026-10-31T09:22:36+00:00",
+  "updated_at": "2026-12-29T10:23:34+00:00",
   "cities": {
     "Ahmedabad": {
       "model": "ARIMA",
-      "config": "ARIMA(1, 0, 2) + 2015-2020 seasonal prior x1.08",
+      "config": "ARIMA(1, 0, 2) + 2015-2020 seasonal prior x1.17",
       "dir": "models/live/pm25/ahmedabad",
       "files": [
         "model.joblib"
       ],
-      "trained_at": "2026-10-31T09:22:17+00:00",
+      "trained_at": "2026-12-29T10:23:20+00:00",
       "train_start": "2025-02-19",
-      "train_end": "2026-10-29",
+      "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
         "selection": "lowest mean RMSE over multi-window evaluation",
-        "n_windows": 5,
+        "n_windows": 10,
         "horizon_days": 30,
-        "mean_rmse": 10.389893866612983,
-        "std_rmse": 1.9676627987308024,
-        "mean_mae": 8.308536429344215,
-        "mean_mape": 23.561277440746586,
-        "mean_rank": 3.2,
-        "win_rate": 0.2,
-        "beat_baseline_rate": 0.4,
+        "mean_rmse": 14.012135862730364,
+        "std_rmse": 7.525659487047368,
+        "mean_mae": 10.742405917530178,
+        "mean_mape": 22.043513492457766,
+        "mean_rank": 2.8,
+        "win_rate": 0.3,
+        "beat_baseline_rate": 0.5,
         "best_baseline": "Naive (last value)",
-        "best_baseline_mean_rmse": 10.496720762929703
+        "best_baseline_mean_rmse": 18.578042023293243
       }
     },
     "Bengaluru": {
-      "model": "ARIMA",
-      "config": "ARIMA(3, 0, 1) + 2015-2020 seasonal prior x1.50",
+      "model": "Prophet",
+      "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.12",
       "dir": "models/live/pm25/bengaluru",
       "files": [
-        "model.joblib"
+        "model.json"
       ],
-      "trained_at": "2026-10-31T09:22:20+00:00",
+      "trained_at": "2026-12-29T10:23:20+00:00",
       "train_start": "2025-02-19",
-      "train_end": "2026-10-29",
+      "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
-        "selection": "lowest mean RMSE over multi-window evaluation",
-        "n_windows": 5,
+        "selection": "manual choice: kept from before the all-station data, awaiting a decision",
+        "n_windows": 10,
         "horizon_days": 30,
-        "mean_rmse": 9.99409835016274,
-        "std_rmse": 4.026456821308934,
-        "mean_mae": 8.315388569112955,
-        "mean_mape": 31.912214911159225,
-        "mean_rank": 3.0,
-        "win_rate": 0.2,
-        "beat_baseline_rate": 0.4,
+        "mean_rmse": 9.348243564591538,
+        "std_rmse": 3.5912846708550132,
+        "mean_mae": 7.735114105577653,
+        "mean_mape": 26.295206496766117,
+        "mean_rank": 4.3,
+        "win_rate": 0.1,
+        "beat_baseline_rate": 0.5,
         "best_baseline": "Naive (last value)",
-        "best_baseline_mean_rmse": 11.172160092153508
+        "best_baseline_mean_rmse": 12.292266895884037
       }
     },
     "Chennai": {
       "model": "LSTM",
-      "config": "LSTM(1x64) lookback=60, direct 30-step, 29 epochs (early stop), ensemble of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.21",
+      "config": "LSTM(1x64) lookback=60, direct 30-step, 84 epochs (early stop), ensemble of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.24",
       "dir": "models/live/pm25/chennai",
       "files": [
         "lstm_seed42.pt",
         "lstm_seed43.pt",
         "lstm_seed44.pt"
       ],
-      "trained_at": "2026-10-31T09:22:34+00:00",
+      "trained_at": "2026-12-29T10:23:33+00:00",
       "train_start": "2025-02-19",
-      "train_end": "2026-10-29",
+      "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
         "selection": "lowest mean RMSE over multi-window evaluation",
-        "n_windows": 5,
+        "n_windows": 10,
         "horizon_days": 30,
-        "mean_rmse": 8.533394653883725,
-        "std_rmse": 3.7856067878343582,
-        "mean_mae": 6.841746210303617,
-        "mean_mape": 35.87150812721571,
-        "mean_rank": 4.4,
-        "win_rate": 0.0,
-        "beat_baseline_rate": 0.2,
-        "best_baseline": "Naive (last value)",
-        "best_baseline_mean_rmse": 8.635312475383468
+        "mean_rmse": 15.517188817662932,
+        "std_rmse": 8.60824694277281,
+        "mean_mae": 12.795413133639581,
+        "mean_mape": 40.15511032777112,
+        "mean_rank": 3.2,
+        "win_rate": 0.2,
+        "beat_baseline_rate": 0.7,
+        "best_baseline": "Seasonal naive (weekly)",
+        "best_baseline_mean_rmse": 20.067576290967747
       }
     },
     "Delhi": {
-      "model": "Holt-Winters",
-      "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x1.17",
+      "model": "XGBoost",
+      "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.08",
       "dir": "models/live/pm25/delhi",
       "files": [
-        "model.joblib"
+        "model.ubj"
       ],
-      "trained_at": "2026-10-31T09:22:34+00:00",
+      "trained_at": "2026-12-29T10:23:33+00:00",
       "train_start": "2025-02-19",
-      "train_end": "2026-10-29",
+      "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
-        "selection": "lowest mean RMSE over multi-window evaluation",
-        "n_windows": 5,
+        "selection": "manual choice: kept from before the all-station data, awaiting a decision",
+        "n_windows": 10,
         "horizon_days": 30,
-        "mean_rmse": 18.843297281781513,
-        "std_rmse": 5.420575334157559,
-        "mean_mae": 15.63357248551063,
-        "mean_mape": 32.78959860034229,
-        "mean_rank": 4.0,
-        "win_rate": 0.2,
-        "beat_baseline_rate": 0.6,
+        "mean_rmse": 42.786962894148374,
+        "std_rmse": 27.50809132064814,
+        "mean_mae": 34.620240063749264,
+        "mean_mape": 35.77231204447016,
+        "mean_rank": 4.8,
+        "win_rate": 0.3,
+        "beat_baseline_rate": 0.5,
         "best_baseline": "Seasonal naive (weekly)",
-        "best_baseline_mean_rmse": 22.429593419091454
+        "best_baseline_mean_rmse": 58.75197337701589
       }
     },
     "Hyderabad": {
       "model": "Holt-Winters",
-      "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x0.28",
+      "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x0.44",
       "dir": "models/live/pm25/hyderabad",
       "files": [
         "model.joblib"
       ],
-      "trained_at": "2026-10-31T09:22:34+00:00",
+      "trained_at": "2026-12-29T10:23:34+00:00",
       "train_start": "2025-02-19",
-      "train_end": "2026-10-29",
+      "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
-        "selection": "lowest mean RMSE over multi-window evaluation",
-        "n_windows": 5,
+        "selection": "manual choice: kept from before the all-station data, awaiting a decision",
+        "n_windows": 10,
         "horizon_days": 30,
-        "mean_rmse": 5.241060001928814,
-        "std_rmse": 2.0533334625188013,
-        "mean_mae": 4.318542299886873,
-        "mean_mape": 14.69249080698865,
-        "mean_rank": 2.8,
-        "win_rate": 0.0,
-        "beat_baseline_rate": 0.6,
+        "mean_rmse": 6.419918187747181,
+        "std_rmse": 4.830635276358208,
+        "mean_mae": 5.466311013884655,
+        "mean_mape": 16.612144174448456,
+        "mean_rank": 3.9,
+        "win_rate": 0.1,
+        "beat_baseline_rate": 0.5,
         "best_baseline": "Naive (last value)",
-        "best_baseline_mean_rmse": 5.518641710282988
+        "best_baseline_mean_rmse": 6.991524465737598
       }
     },
     "Lucknow": {
-      "model": "XGBoost",
-      "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x0.67",
+      "model": "Prophet",
+      "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x0.72",
       "dir": "models/live/pm25/lucknow",
       "files": [
-        "model.ubj"
+        "model.json"
       ],
-      "trained_at": "2026-10-31T09:22:35+00:00",
+      "trained_at": "2026-12-29T10:23:34+00:00",
       "train_start": "2025-02-19",
-      "train_end": "2026-10-29",
+      "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
         "selection": "lowest mean RMSE over multi-window evaluation",
-        "n_windows": 5,
+        "n_windows": 10,
         "horizon_days": 30,
-        "mean_rmse": 12.571909882460487,
-        "std_rmse": 2.76085718131301,
-        "mean_mae": 10.30770256316993,
-        "mean_mape": 33.88406763447472,
-        "mean_rank": 3.4,
-        "win_rate": 0.4,
-        "beat_baseline_rate": 0.6,
-        "best_baseline": "Naive (last value)",
-        "best_baseline_mean_rmse": 16.537972540288145
+        "mean_rmse": 18.170294213155685,
+        "std_rmse": 10.699981288913046,
+        "mean_mae": 15.038306089295954,
+        "mean_mape": 29.856643242825726,
+        "mean_rank": 3.3,
+        "win_rate": 0.3,
+        "beat_baseline_rate": 0.8,
+        "best_baseline": "Seasonal naive (weekly)",
+        "best_baseline_mean_rmse": 24.232186740117406
       }
     }
   }
