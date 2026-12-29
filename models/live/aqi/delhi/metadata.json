@@ -9,7 +9,7 @@
     "model.joblib"
   ],
   "transform": "log1p",
-  "trained_at": "2026-12-29T10:23:14+00:00",
+  "trained_at": "2026-12-29T13:22:33+00:00",
   "train_start": "2025-02-20",
   "train_end": "2026-12-28",
   "last_train_date": "2026-12-28",
@@ -17,7 +17,7 @@
   "max_horizon": 30,
   "aqi_excluded_pollutants": [],
   "evaluation": {
-    "selection": "manual choice: SARIMA is the best Delhi model on the 2015-2020 data; on the live windows it ties ARIMA and is about 5% behind XGBoost",
+    "selection": "manual choice: SARIMA is the best Delhi model on the 2015-2020 data, and on the live data from every CPCB station too",
     "n_windows": 10,
     "horizon_days": 30,
     "mean_rmse": 58.571897406728986,

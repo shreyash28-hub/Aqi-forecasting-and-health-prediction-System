@@ -1,98 +1,98 @@
 {
  "Delhi": {
   "date": "2026-12-29",
-  "as_of": "2026-12-29T13:00:00",
+  "as_of": "2026-12-29T16:00:00",
   "aqi": {
-   "value": 184.79,
-   "hours": 14
+   "value": 184.15,
+   "hours": 17
   },
   "pm25": {
-   "value": 89.29,
-   "hours": 13
+   "value": 86.11,
+   "hours": 16
   },
   "no2": {
-   "value": 26.88,
-   "hours": 13
+   "value": 26.18,
+   "hours": 16
   }
  },
  "Bengaluru": {
   "date": "2026-12-29",
-  "as_of": "2026-12-29T12:00:00",
+  "as_of": "2026-12-29T15:00:00",
   "aqi": {
-   "value": 70.32,
-   "hours": 13
+   "value": 70.71,
+   "hours": 16
   },
   "pm25": {
-   "value": 25.36,
-   "hours": 13
+   "value": 24.88,
+   "hours": 16
   },
   "no2": {
-   "value": 21.59,
-   "hours": 13
+   "value": 21.32,
+   "hours": 16
   }
  },
  "Chennai": {
   "date": "2026-12-29",
-  "as_of": "2026-12-29T12:00:00",
+  "as_of": "2026-12-29T16:00:00",
   "aqi": {
-   "value": 57.24,
-   "hours": 13
+   "value": 55.73,
+   "hours": 17
   },
   "pm25": {
-   "value": 15.17,
-   "hours": 13
+   "value": 14.3,
+   "hours": 16
   },
   "no2": {
-   "value": 12.81,
-   "hours": 13
+   "value": 12.76,
+   "hours": 16
   }
  },
  "Hyderabad": {
   "date": "2026-12-29",
-  "as_of": "2026-12-29T12:00:00",
+  "as_of": "2026-12-29T16:00:00",
   "aqi": {
-   "value": 63.68,
-   "hours": 13
+   "value": 63.27,
+   "hours": 17
   },
   "pm25": {
-   "value": 26.17,
-   "hours": 13
+   "value": 26.2,
+   "hours": 16
   },
   "no2": {
-   "value": 10.81,
-   "hours": 13
+   "value": 10.77,
+   "hours": 16
   }
  },
  "Lucknow": {
   "date": "2026-12-29",
-  "as_of": "2026-12-29T12:00:00",
+  "as_of": "2026-12-29T15:00:00",
   "aqi": {
-   "value": 220.15,
-   "hours": 13
+   "value": 217.1,
+   "hours": 16
   },
   "pm25": {
-   "value": 84.12,
-   "hours": 13
+   "value": 82.3,
+   "hours": 16
   },
   "no2": {
-   "value": 27.45,
-   "hours": 13
+   "value": 27.36,
+   "hours": 16
   }
  },
  "Ahmedabad": {
   "date": "2026-12-29",
-  "as_of": "2026-12-29T12:00:00",
+  "as_of": "2026-12-29T15:00:00",
   "aqi": {
-   "value": 111.73,
-   "hours": 13
+   "value": 111.69,
+   "hours": 16
   },
   "pm25": {
-   "value": 45.85,
-   "hours": 13
+   "value": 47.86,
+   "hours": 16
   },
   "no2": {
-   "value": 32.03,
-   "hours": 13
+   "value": 31.41,
+   "hours": 16
   }
  }
 }

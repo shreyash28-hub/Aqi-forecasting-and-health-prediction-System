@@ -9,7 +9,7 @@
     "model.joblib"
   ],
   "transform": "log1p",
-  "trained_at": "2026-12-29T10:23:20+00:00",
+  "trained_at": "2026-12-29T13:22:43+00:00",
   "train_start": "2025-02-19",
   "train_end": "2026-12-28",
   "last_train_date": "2026-12-28",

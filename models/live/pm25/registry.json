@@ -2,7 +2,7 @@
   "task": "pm25_forecast",
   "target": "PM2.5",
   "source": "live",
-  "updated_at": "2026-12-29T10:23:34+00:00",
+  "updated_at": "2026-12-29T13:23:04+00:00",
   "cities": {
     "Ahmedabad": {
       "model": "ARIMA",
@@ -11,7 +11,7 @@
       "files": [
         "model.joblib"
       ],
-      "trained_at": "2026-12-29T10:23:20+00:00",
+      "trained_at": "2026-12-29T13:22:43+00:00",
       "train_start": "2025-02-19",
       "train_end": "2026-12-28",
       "max_horizon": 30,
@@ -31,41 +31,41 @@
       }
     },
     "Bengaluru": {
-      "model": "Prophet",
-      "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.12",
+      "model": "XGBoost",
+      "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.12",
       "dir": "models/live/pm25/bengaluru",
       "files": [
-        "model.json"
+        "model.ubj"
       ],
-      "trained_at": "2026-12-29T10:23:20+00:00",
+      "trained_at": "2026-12-29T13:22:44+00:00",
       "train_start": "2025-02-19",
       "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
-        "selection": "manual choice: kept from before the all-station data, awaiting a decision",
+        "selection": "lowest mean RMSE over multi-window evaluation",
         "n_windows": 10,
         "horizon_days": 30,
-        "mean_rmse": 9.348243564591538,
-        "std_rmse": 3.5912846708550132,
-        "mean_mae": 7.735114105577653,
-        "mean_mape": 26.295206496766117,
-        "mean_rank": 4.3,
-        "win_rate": 0.1,
-        "beat_baseline_rate": 0.5,
+        "mean_rmse": 8.702396405281153,
+        "std_rmse": 3.2922754745701797,
+        "mean_mae": 6.979134097377404,
+        "mean_mape": 23.655104282874927,
+        "mean_rank": 4.4,
+        "win_rate": 0.3,
+        "beat_baseline_rate": 0.6,
         "best_baseline": "Naive (last value)",
         "best_baseline_mean_rmse": 12.292266895884037
       }
     },
     "Chennai": {
       "model": "LSTM",
-      "config": "LSTM(1x64) lookback=60, direct 30-step, 84 epochs (early stop), ensemble of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.24",
+      "config": "LSTM(1x64) lookback=60, direct 30-step, 85 epochs (early stop), ensemble of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.24",
       "dir": "models/live/pm25/chennai",
       "files": [
         "lstm_seed42.pt",
         "lstm_seed43.pt",
         "lstm_seed44.pt"
       ],
-      "trained_at": "2026-12-29T10:23:33+00:00",
+      "trained_at": "2026-12-29T13:23:03+00:00",
       "train_start": "2025-02-19",
       "train_end": "2026-12-28",
       "max_horizon": 30,
@@ -85,53 +85,53 @@
       }
     },
     "Delhi": {
-      "model": "XGBoost",
-      "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.08",
+      "model": "Prophet",
+      "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.08",
       "dir": "models/live/pm25/delhi",
       "files": [
-        "model.ubj"
+        "model.json"
       ],
-      "trained_at": "2026-12-29T10:23:33+00:00",
+      "trained_at": "2026-12-29T13:23:03+00:00",
       "train_start": "2025-02-19",
       "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
-        "selection": "manual choice: kept from before the all-station data, awaiting a decision",
+        "selection": "lowest mean RMSE over multi-window evaluation",
         "n_windows": 10,
         "horizon_days": 30,
-        "mean_rmse": 42.786962894148374,
-        "std_rmse": 27.50809132064814,
-        "mean_mae": 34.620240063749264,
-        "mean_mape": 35.77231204447016,
-        "mean_rank": 4.8,
-        "win_rate": 0.3,
-        "beat_baseline_rate": 0.5,
+        "mean_rmse": 40.47356831423568,
+        "std_rmse": 25.680312146343535,
+        "mean_mae": 33.544835221594795,
+        "mean_mape": 36.78725603009395,
+        "mean_rank": 3.9,
+        "win_rate": 0.2,
+        "beat_baseline_rate": 0.8,
         "best_baseline": "Seasonal naive (weekly)",
         "best_baseline_mean_rmse": 58.75197337701589
       }
     },
     "Hyderabad": {
-      "model": "Holt-Winters",
-      "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x0.44",
+      "model": "XGBoost",
+      "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x0.44",
       "dir": "models/live/pm25/hyderabad",
       "files": [
-        "model.joblib"
+        "model.ubj"
       ],
-      "trained_at": "2026-12-29T10:23:34+00:00",
+      "trained_at": "2026-12-29T13:23:04+00:00",
       "train_start": "2025-02-19",
       "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
-        "selection": "manual choice: kept from before the all-station data, awaiting a decision",
+        "selection": "lowest mean RMSE over multi-window evaluation",
         "n_windows": 10,
         "horizon_days": 30,
-        "mean_rmse": 6.419918187747181,
-        "std_rmse": 4.830635276358208,
-        "mean_mae": 5.466311013884655,
-        "mean_mape": 16.612144174448456,
-        "mean_rank": 3.9,
+        "mean_rmse": 5.999830530724406,
+        "std_rmse": 3.0314603102596336,
+        "mean_mae": 5.047888224224609,
+        "mean_mape": 16.310937046105963,
+        "mean_rank": 4.5,
         "win_rate": 0.1,
-        "beat_baseline_rate": 0.5,
+        "beat_baseline_rate": 0.6,
         "best_baseline": "Naive (last value)",
         "best_baseline_mean_rmse": 6.991524465737598
       }
@@ -143,7 +143,7 @@
       "files": [
         "model.json"
       ],
-      "trained_at": "2026-12-29T10:23:34+00:00",
+      "trained_at": "2026-12-29T13:23:04+00:00",
       "train_start": "2025-02-19",
       "train_end": "2026-12-28",
       "max_horizon": 30,

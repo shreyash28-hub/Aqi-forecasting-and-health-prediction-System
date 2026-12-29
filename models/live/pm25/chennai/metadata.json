@@ -4,14 +4,14 @@
   "source": "live",
   "output_column": "pm25",
   "model": "LSTM",
-  "config": "LSTM(1x64) lookback=60, direct 30-step, 84 epochs (early stop), ensemble of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.24",
+  "config": "LSTM(1x64) lookback=60, direct 30-step, 85 epochs (early stop), ensemble of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.24",
   "files": [
     "lstm_seed42.pt",
     "lstm_seed43.pt",
     "lstm_seed44.pt"
   ],
   "transform": "log1p",
-  "trained_at": "2026-12-29T10:23:33+00:00",
+  "trained_at": "2026-12-29T13:23:03+00:00",
   "train_start": "2025-02-19",
   "train_end": "2026-12-28",
   "last_train_date": "2026-12-28",

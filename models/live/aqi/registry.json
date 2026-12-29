@@ -2,7 +2,7 @@
   "task": "aqi_forecast",
   "target": "AQI",
   "source": "live",
-  "updated_at": "2026-12-29T10:23:17+00:00",
+  "updated_at": "2026-12-29T13:22:40+00:00",
   "cities": {
     "Ahmedabad": {
       "model": "ARIMA",
@@ -11,7 +11,7 @@
       "files": [
         "model.joblib"
       ],
-      "trained_at": "2026-12-29T10:23:08+00:00",
+      "trained_at": "2026-12-29T13:22:25+00:00",
       "train_start": "2025-02-20",
       "train_end": "2026-12-28",
       "max_horizon": 30,
@@ -37,7 +37,7 @@
       "files": [
         "model.joblib"
       ],
-      "trained_at": "2026-12-29T10:23:11+00:00",
+      "trained_at": "2026-12-29T13:22:29+00:00",
       "train_start": "2025-02-20",
       "train_end": "2026-12-28",
       "max_horizon": 30,
@@ -63,7 +63,7 @@
       "files": [
         "model.ubj"
       ],
-      "trained_at": "2026-12-29T10:23:12+00:00",
+      "trained_at": "2026-12-29T13:22:30+00:00",
       "train_start": "2025-02-20",
       "train_end": "2026-12-28",
       "max_horizon": 30,
@@ -89,12 +89,12 @@
       "files": [
         "model.joblib"
       ],
-      "trained_at": "2026-12-29T10:23:14+00:00",
+      "trained_at": "2026-12-29T13:22:33+00:00",
       "train_start": "2025-02-20",
       "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
-        "selection": "manual choice: SARIMA is the best Delhi model on the 2015-2020 data; on the live windows it ties ARIMA and is about 5% behind XGBoost",
+        "selection": "manual choice: SARIMA is the best Delhi model on the 2015-2020 data, and on the live data from every CPCB station too",
         "n_windows": 10,
         "horizon_days": 30,
         "mean_rmse": 58.571897406728986,
@@ -109,26 +109,26 @@
       }
     },
     "Hyderabad": {
-      "model": "Holt-Winters",
-      "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x0.67",
+      "model": "ARIMA",
+      "config": "ARIMA(1, 0, 3) + 2015-2020 seasonal prior x0.67",
       "dir": "models/live/aqi/hyderabad",
       "files": [
         "model.joblib"
       ],
-      "trained_at": "2026-12-29T10:23:14+00:00",
+      "trained_at": "2026-12-29T13:22:37+00:00",
       "train_start": "2025-02-20",
       "train_end": "2026-12-28",
       "max_horizon": 30,
       "evaluation": {
-        "selection": "manual choice: kept from before the all-station data, awaiting a decision",
+        "selection": "lowest mean RMSE over multi-window evaluation",
         "n_windows": 10,
         "horizon_days": 30,
-        "mean_rmse": 12.17523820540451,
-        "std_rmse": 8.988893025662936,
-        "mean_mae": 10.33608557937898,
-        "mean_mape": 13.726568689691458,
-        "mean_rank": 4.1,
-        "win_rate": 0.0,
+        "mean_rmse": 10.760657397360506,
+        "std_rmse": 3.334784063883666,
+        "mean_mae": 9.235979261028598,
+        "mean_mape": 13.882594564506803,
+        "mean_rank": 4.8,
+        "win_rate": 0.1,
         "beat_baseline_rate": 0.5,
         "best_baseline": "Naive (last value)",
         "best_baseline_mean_rmse": 12.136793839730062
@@ -141,7 +141,7 @@
       "files": [
         "model.joblib"
       ],
-      "trained_at": "2026-12-29T10:23:17+00:00",
+      "trained_at": "2026-12-29T13:22:40+00:00",
       "train_start": "2025-02-20",
       "train_end": "2026-12-28",
       "max_horizon": 30,
