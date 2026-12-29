@@ -11,7 +11,7 @@ const {
 // =========================================================================== CONTENT
 
 const LAST_UPDATED = "29 December 2026";
-const LATEST_COMMIT = "86bba18 Set Delhi's live AQI model to SARIMA as a recorded team choice";
+const LATEST_COMMIT = "f252fc5 Clean up the repository";
 
 const AT_A_GLANCE = [
   // [area, status, note]
