@@ -102,12 +102,12 @@ def inconsistent_days(out: dict, tolerance: float = 1.10) -> dict[str, int]:
     is the highest pollutant sub-index, so this can't happen in reality: if it does, the
     AQI and PM2.5 models disagree (Delhi and Lucknow did on ~29 of 30 days before the
     seasonal prior was scaled and the models' own annual terms switched off)."""
-    from src.aqi import sub_index
+    from src.aqi import city_sub_index
     bad = {}
     for city, c in out["cities"].items():
         v = c["values"]
         if "pm25" in v:
-            si = sub_index(pd.Series(v["pm25"]), "PM2.5").to_numpy()
+            si = city_sub_index(pd.Series(v["pm25"]), "PM2.5").to_numpy()
             n = int((si > tolerance * pd.Series(v["aqi"]).to_numpy()).sum())
             if n:
                 bad[city] = n

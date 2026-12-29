@@ -1,10 +1,9 @@
 """Daily city AQI and pollutants from the live OpenAQ station downloads (Feb 2025 onwards).
 
-Input: ``data/openaq/raw/<City>/<station>_<param>/<YYYY-MM>.csv``, written by
-``scripts/download_openaq.py`` (hourly CPCB station readings, 4 stations per city).
-Output: ``data/processed/live_city_day.csv`` with one row per city and day, in the same
-units and with the same AQI method as ``city_day.csv``, so the 2015-2020 history and
-the live data can sit on one time axis.
+Input: ``data/openaq/archive/<City>/<station>_<param>/<YYYY-MM>.csv``, written by
+``scripts/download_openaq_archive.py``: hourly readings of every station CPCB counts in the
+city (``data/openaq/stations.json``).
+Output: ``data/processed/live_city_day.csv`` with one row per city and day.
 
 How the daily values are built
 ------------------------------
@@ -25,12 +24,17 @@ How the daily values are built
   catches e.g. Chennai Manali's O3 sensor pinned at 500 ug/m3 in Sep 2026.
 * Stamps are converted to Indian time (UTC+5:30), so days run midnight to midnight
   IST as in the CPCB bulletins.
-* City hourly concentration = mean over the stations reporting that hour, as in
-  ``city_hour.csv``; then ``src.aqi.hourly_aqi`` (24-h means, 8-h maxima for CO/O3).
+* City AQI = the plain mean of the stations' own AQIs (``src.aqi.station_aqi``), which is how
+  CPCB gets a city's figure: its published city value equals the mean of its published station
+  values. Averaging concentrations first, over 4 stations, read 35 points too high in Delhi's
+  winter. Evidence: ``reports/live_aqi_vs_cpcb.md``.
+* Stations opening, closing or dropping out: CPCB averages whatever reports, and a corrected
+  average (weighting for which stations are missing) was no closer to its figures, so the plain
+  mean is used. Hours when fewer than ``MIN_STATION_SHARE`` of the recently active stations
+  report are left empty: a handful of stations is not the city.
+* City hourly concentration = mean over the same stations.
 * Daily AQI = mean of the hourly AQI, kept only if at least ``MIN_HOURS`` hours have
   an AQI. Daily pollutant values are 24-hour means under the same rule.
-* NO2: city_day.csv's AQI took the NO2 sub-index from its NOx column. These stations
-  have no NOx sensor in the download, so NO2 itself is used, which is CPCB's rule.
 * CO is included for every city, Ahmedabad too: its live CO sensors read normally
   (median 0.5-0.7 mg/m3), unlike the faulty 2015-2020 one.
 
@@ -52,12 +56,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.aqi import hourly_aqi
+from src.aqi import station_aqi
 from src.data_loader import CITIES, DATA_DIR, clean_series
 
-RAW_DIR = DATA_DIR / "openaq" / "raw"
+RAW_DIR = DATA_DIR / "openaq" / "archive"
 RECENT_DIR = DATA_DIR / "openaq" / "recent"
 OUT_PATH = DATA_DIR / "processed" / "live_city_day.csv"
+# The all-station daily history to 28 Dec 2026, committed so that a refresh can never merge onto the
+# older history built from 4 stations per city (see ``_usable_history``).
+HISTORY_PATH = DATA_DIR / "openaq" / "history.csv"
 
 # OpenAQ parameter -> city_day.csv column
 COLUMNS = {"pm25": "PM2.5", "pm10": "PM10", "no2": "NO2", "so2": "SO2", "co": "CO", "o3": "O3"}
@@ -69,6 +76,8 @@ PM_MARGIN = 5                 # ug/m3 of tolerance before PM2.5 > PM10 counts as
 OUTLIER_RATIO = 4
 OUTLIER_MARGIN = {"PM2.5": 60, "PM10": 100, "NO2": 40, "SO2": 40, "CO": 1.5, "O3": 60}
 MIN_HOURS = 16
+MIN_STATION_SHARE = 1 / 3      # of the stations active in the last ACTIVE_DAYS, else the hour is left empty
+ACTIVE_DAYS = 14
 IST = pd.Timedelta(hours=5, minutes=30)
 
 
@@ -114,7 +123,7 @@ def load_station(city: str, station: str, raw: Path | None = None) -> pd.DataFra
     for both: PM2.5 is part of PM10, so one of the two sensors is wrong."""
     cols = [load_station_hourly(f) for f in sorted(((raw or RAW_DIR) / city).glob(f"{station}_*"))
             if f.name.split("_", 1)[1] in COLUMNS]
-    df = pd.concat(cols, axis=1)
+    df = pd.concat(cols, axis=1, sort=True)
     if {"PM2.5", "PM10"} <= set(df):
         bad = df["PM2.5"] > df["PM10"] + PM_MARGIN
         df.loc[bad, ["PM2.5", "PM10"]] = np.nan
@@ -134,28 +143,39 @@ def _drop_outlier_days(stations: dict[str, pd.Series], col: str) -> dict[str, pd
     return out
 
 
-def city_hourly(city: str, raw: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """City hourly concentrations (station mean) and the number of stations per hour and pollutant."""
+def city_stations(city: str, raw: Path | None = None) -> dict[str, pd.DataFrame]:
+    """Every station's cleaned hourly pollutants, outlier days dropped, on one shared hourly index."""
     raw = raw or RAW_DIR
     ids = sorted({f.name.split("_", 1)[0] for f in (raw / city).iterdir() if f.is_dir()})
-    stations = {sid: load_station(city, sid, raw) for sid in ids}
-    means, counts = {}, {}
+    stations = {sid: df for sid in ids if not (df := load_station(city, sid, raw)).empty}
+    if not stations:
+        return {}
+    hours = pd.date_range(min(d.index[0] for d in stations.values()), max(d.index[-1] for d in stations.values()), freq="h")
+    stations = {sid: df.reindex(hours) for sid, df in stations.items()}
     for col in COLUMNS.values():
-        per_station = {sid: df[col] for sid, df in stations.items() if col in df}
-        if not per_station:
-            continue
-        stacked = pd.concat(_drop_outlier_days(per_station, col), axis=1)
-        means[col], counts[col] = stacked.mean(axis=1), stacked.notna().sum(axis=1)
-    return pd.DataFrame(means).asfreq("h"), pd.DataFrame(counts).asfreq("h").fillna(0).astype(int)
+        kept = _drop_outlier_days({sid: df[col] for sid, df in stations.items() if col in df}, col)
+        for sid, s in kept.items():
+            stations[sid][col] = s
+    return stations
+
+
+def _city_mean(per_station: pd.DataFrame) -> pd.Series:
+    """Mean over stations (columns), empty where too few of the recently active ones report."""
+    n = per_station.notna().sum(axis=1)
+    active = per_station.notna().rolling(24 * ACTIVE_DAYS, min_periods=1).max().sum(axis=1)
+    return per_station.mean(axis=1).where(n >= MIN_STATION_SHARE * active)
 
 
 def city_hourly_aqi(city: str, raw: Path | None = None) -> tuple[pd.Series, pd.DataFrame, pd.DataFrame]:
     """Hourly AQI, hourly concentrations and station counts for one city (IST hours)."""
-    conc, counts = city_hourly(city, raw)
-    frame = conc.reindex(columns=list(COLUMNS.values()))   # a missing pollutant becomes NaN
-    frame["NOx"] = frame["NO2"]   # the AQI's NO2 sub-index reads the NOx column (see docstring)
-    frame["NH3"] = np.nan
-    return hourly_aqi(frame.rename_axis("Datetime").reset_index()), conc, counts
+    stations = city_stations(city, raw)
+    aqi = _city_mean(pd.DataFrame({sid: station_aqi(df) for sid, df in stations.items()})).rename("AQI")
+    conc, counts = {}, {}
+    for col in COLUMNS.values():
+        per_station = pd.DataFrame({sid: df[col] for sid, df in stations.items() if col in df}, index=aqi.index)
+        if per_station.shape[1]:
+            conc[col], counts[col] = _city_mean(per_station), per_station.notna().sum(axis=1)
+    return aqi, pd.DataFrame(conc, index=aqi.index), pd.DataFrame(counts, index=aqi.index)
 
 
 def city_daily(city: str, raw: Path | None = None) -> pd.DataFrame:
@@ -183,12 +203,24 @@ def build(cities: list[str] | None = None) -> pd.DataFrame:
     return out[out["Date"] < _today_ist()]
 
 
-def merge_recent(raw: Path | None = None, cities: list[str] | None = None, path: Path | None = None) -> pd.DataFrame:
+def _usable_history(saved: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
+    """The saved daily rows, or ``history`` when the saved ones came from far fewer stations (a
+    bundle from before the switch to every CPCB station): the two must not mix in one series."""
+    common = saved.index.intersection(history.index)
+    if len(common) == 0 or saved.loc[common, "stations"].sum() >= history.loc[common, "stations"].sum() / 2:
+        return saved
+    print("The saved daily data was built from far fewer stations: starting from data/openaq/history.csv")
+    return history
+
+
+def merge_recent(raw: Path | None = None, cities: list[str] | None = None, path: Path | None = None,
+                 history: Path | None = None) -> pd.DataFrame:
     """Merge the complete days of the recent download into the saved daily file.
 
     The window's first day is dropped (its rolling 24-hour values lack history) and so is
     today (incomplete). Cells with a new value replace the saved ones; cells the new data
     lacks keep what was saved."""
+    history = history or (HISTORY_PATH if path is None else None)
     path = path or OUT_PATH
     key = ["City", "Date"]
     parts = []
@@ -198,6 +230,8 @@ def merge_recent(raw: Path | None = None, cities: list[str] | None = None, path:
         parts.append(d[(d["Date"] > first) & (d["Date"] < _today_ist())])
     new = pd.concat(parts, ignore_index=True).set_index(key)
     old = pd.read_csv(path, parse_dates=["Date"]).set_index(key) if path.exists() else new.iloc[:0]
+    if history is not None and history.exists():
+        old = _usable_history(old, pd.read_csv(history, parse_dates=["Date"]).set_index(key))
     merged = new.combine_first(old).reset_index().sort_values(key)
     merged.to_csv(path, index=False)
     return merged

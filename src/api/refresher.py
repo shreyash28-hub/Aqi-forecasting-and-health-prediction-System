@@ -6,7 +6,8 @@ the network). Every tick, in a daemon thread:
 1. ``LIVE_BUNDLE_URL`` set: download the daily-refreshed models and data if they changed
    (``src.live_bundle.sync``; produced by the scheduled job in ``.github/workflows``).
 2. An OpenAQ key available (``OPENAQ_API_KEY``): fetch the last hours of station readings
-   and save today's signals (``src.nowcast.refresh_signals``), about 144 requests.
+   and save today's signals (``src.nowcast.refresh_signals``), about 540 requests
+   in 11 minutes, saved city by city.
 3. Reload the forecasts if either changed anything (``ModelService.reload_air``).
 
 A failing step is logged and skipped; the API keeps serving what it has.

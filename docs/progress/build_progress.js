@@ -28,7 +28,7 @@ const AT_A_GLANCE = [
   ["Frontend: sign-in, profile, my risk, history, models", "Done", "Built on the live API; sign-in flow to be tested by you with a real account"],
   ["Frontend: forecast page", "Done", "Measured 30 days into the 30-day forecast for AQI, PM2.5 and NO2; weekly summary; reliability; day-by-day table"],
   ["Hospital map", "Done", "Leaflet + OpenStreetMap; nearby hospitals with phone, address, directions; shown at High/Severe risk"],
-  ["Live 2026 data: station download + daily AQI", "In progress", "Feb 2025 to today from 24 CPCB stations (4 per city). Too few: Delhi reads higher than the official figure and Lucknow lower; more stations are being added"],
+  ["Live 2026 data: station download + daily AQI", "Done", "All 97 CPCB stations OpenAQ carries for the six cities, Feb 2025 to today; daily AQI within 4 points of CPCB on average"],
   ["Live 2026 data: retrain + forecast from today", "Done", "18 live models (6 cities x AQI, PM2.5, NO2); the site now forecasts from today; daily refresh command"],
   ["Live data: today's readings in the forecast", "Done", "Today's and the next days' forecast adjusted with station readings so far; backtested"],
   ["Live data: automatic daily refresh", "Done", "GitHub Actions job runs daily at 02:37 IST (backup run 04:37 IST); the live API downloads the new bundle by itself"],
@@ -127,6 +127,17 @@ DONE.push({
     "Each new estimate is saved to History, where past runs can be opened in full or deleted; the page reuses the latest run unless the profile changed, so visits don't create duplicates.",
     "Models page: leaderboards for AQI, PM2.5 and NO2 forecasting per city (gain over the naive forecast, all metrics, test windows) and for the health models (classification, regression, recall by risk level, borderline-day statistics).",
     "Type check, lint and production build pass; layouts checked at 1280, 1536 and 1920 px in light and dark.",
+  ],
+});
+
+DONE.push({
+  title: "City AQI matched to CPCB's official figures",
+  items: [
+    "Delhi read 60-80 points too high because the 4 stations used were among its more polluted ones. The site now uses every station CPCB counts in each city (97 in all, 46 in Delhi).",
+    "CPCB's city figure turned out to be the plain average of its stations' AQIs, and a station's AQI the 24-hour average of hourly index values (capped at 500). Both are now followed.",
+    "Checked against CPCB's published hourly figures for Feb 2025 to Nov 2026: average error 13.1 to 3.8 points; same AQI category on 94% of days instead of 79%. Report: reports/live_aqi_vs_cpcb.md.",
+    "Models retested on the new data (10 test windows, winter included): Delhi's SARIMA is now also the lowest-error model (58.6 against 67.3 before).",
+    "Known gaps: Chennai reads about 6 points low on average because a faulty ozone sensor that CPCB still counts is left out; 13 Delhi stations opened in October 2026 and one in Chennai are not on OpenAQ. Full list: reports/live_stations.md.",
   ],
 });
 
@@ -244,6 +255,7 @@ const IMPROVEMENTS = [
 
 const CHANGE_LOG = [
   // newest first: [date, summary]
+  ["29 Dec 2026", "City AQI now follows CPCB's own method, using every CPCB station in each city instead of 4: checked on 3,604 city-days, the average distance from CPCB's figure falls from 13.1 to 3.8 points (Delhi in winter: 37 to 6). Live models retested and retrained on the new data; approved and published."],
   ["29 Dec 2026", "Render and Vercel are set to go live only after the GitHub tests pass; an empty notebook removed; outdated details in this report corrected."],
   ["29 Dec 2026", "README rewritten as a project overview with a screenshot, results, known limits and setup steps; technical reference moved to docs/pipelines.md."],
   ["29 Dec 2026", "Site fonts are stored in the project, so builds no longer depend on Google Fonts; two tests that failed when local forecasts were old are fixed; all tests, plus the site's checks and build, are set up to run on GitHub at every push."],

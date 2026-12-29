@@ -126,12 +126,19 @@ def stale_pollutants(sig: dict) -> tuple[str, ...]:
     return tuple(c for c in ("pm25", "no2") if c not in sig)
 
 
-def refresh_signals(days: int = 6, progress=None) -> dict:
-    """Download the latest readings, work out today's signals and save them."""
-    from src.openaq import fetch_recent
-    fetch_recent(days=days, progress=progress)
-    signals = current_signals(raw=RECENT_DIR)
-    save_signals(signals)
+def refresh_signals(days: int = 3, progress=None) -> dict:
+    """Download the latest readings, work out today's signals and save them. Three days are
+    enough for today's figure (24-hour averages); the nightly refresh takes 30."""
+    from src.openaq import REQUEST_INTERVAL, STATIONS_PATH, Client, fetch_recent, load_key
+    stations = json.loads(STATIONS_PATH.read_text(encoding="utf-8"))
+    api, signals = Client(load_key(), pause=0, interval=REQUEST_INTERVAL), load_signals()
+    # One city at a time, fewest stations first, saved as it goes: a full round takes about
+    # 11 minutes, and an API that has just woken up can show the first cities within one or two.
+    for city in sorted(stations, key=lambda c: len(stations[c])):
+        fetch_recent(days=days, progress=progress, api=api, cities=[city])
+        if (RECENT_DIR / city).exists():
+            signals.update(current_signals([city], RECENT_DIR))
+            save_signals(signals)
     return signals
 
 

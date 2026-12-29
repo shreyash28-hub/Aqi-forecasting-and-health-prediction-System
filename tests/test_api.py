@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.api.main import app
-from src.aqi import floor_to_pollutants, sub_index
+from src.aqi import city_sub_index, floor_to_pollutants, sub_index
 from src.data_loader import CITIES
 from src.model_store import forecast_air
 from src.nowcast import apply_signals, load_signals, stale_pollutants
@@ -86,7 +86,7 @@ def test_served_aqi_never_below_pollutant_subindex(client):
             # can be > 1 (PM2.5 90-120 -> 200-300 is 3.33), so a 0.05 rounding error on the
             # pollutant can read as a larger gap on the AQI scale: 1.0 comfortably covers display
             # rounding while still catching a real inconsistency (tens of points, per the winter test)
-            si = sub_index(df[col].astype(float), pollutant).to_numpy()
+            si = city_sub_index(df[col].astype(float), pollutant).to_numpy()
             assert (si <= df["aqi"].to_numpy() + 1.0).all(), (city, col)
 
 
@@ -103,11 +103,19 @@ def test_floor_to_pollutants():
     df = pd.DataFrame({"aqi": [150.0, 300.0, 80.0, 90.0], "pm25": [80.0, 80.0, np.nan, 20.0],
                        "no2": [20.0, 20.0, 200.0, 20.0]})
     out, raised = floor_to_pollutants(df)
-    # PM2.5 80 -> sub-index 166.7 (60-90 maps to 100-200); NO2 200 -> 220; NaN PM2.5 is ignored
+    # PM2.5 80 is about 170 (the table's 60-90 band maps to 100-200); NO2 200 about 215; NaN PM2.5 is ignored
     assert raised == 2
-    assert np.allclose(out["aqi"], [166.67, 300.0, 220.0, 90.0], atol=0.01)
+    assert np.allclose(out["aqi"], [167, 300.0, 215, 90.0], atol=10)
     assert df["aqi"].tolist() == [150.0, 300.0, 80.0, 90.0]                # input untouched
     assert floor_to_pollutants(pd.DataFrame({"aqi": [50.0]}))[1] == 0       # nothing to floor against
+
+
+def test_city_sub_index_flattens_where_the_scale_does():
+    """CPCB averages hourly indices, so a polluted day's index is below the table's value for its mean."""
+    conc = pd.Series([20.0, 145.0, 5000.0, np.nan])
+    si, table = city_sub_index(conc, "PM2.5"), sub_index(conc, "PM2.5")
+    assert abs(si[0] - table[0]) < 5 and 285 < si[1] < 310 < table[1]
+    assert si[2] <= 500 and np.isnan(si[3])
 
 
 def test_forecast_city_is_case_insensitive(client):

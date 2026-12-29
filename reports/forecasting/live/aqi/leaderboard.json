@@ -6,111 +6,118 @@
   "horizon_days": 30,
   "selection_metric": "rmse",
   "multi_window_selection": "lowest mean RMSE across windows",
-  "n_windows": 5,
+  "n_windows": 10,
   "window_step_days": 45,
+  "window_ends": null,
+  "extra_window_ends": [
+    "2025-11-30",
+    "2025-12-30",
+    "2026-01-29",
+    "2026-02-28"
+  ],
   "lstm_seeds": [
     42,
     43,
     44
   ],
   "aqi_excluded_pollutants": {},
-  "generated_at": "2026-10-31T09:15:10+00:00",
+  "generated_at": "2026-12-29T09:34:08+00:00",
   "cities": {
     "Ahmedabad": {
       "final_holdout": {
-        "test_start": "2026-09-30",
-        "test_end": "2026-10-29",
-        "best_model": "SARIMA",
-        "best_model_beats_baseline": true,
-        "best_baseline": "Seasonal naive (weekly)",
+        "test_start": "2026-11-29",
+        "test_end": "2026-12-28",
+        "best_model": "XGBoost",
+        "best_model_beats_baseline": false,
+        "best_baseline": "Naive (last value)",
         "ranking": [
           {
-            "model": "SARIMA",
-            "kind": "model",
-            "rmse": 21.71496304333288,
-            "mse": 471.53961997331277,
-            "mae": 15.977162668024661,
-            "mape": 11.461574894238074,
-            "config": "SARIMA(2, 0, 2)x(0, 0, 1, 7) + 2015-2020 seasonal prior x1.17",
+            "model": "Naive (last value)",
+            "kind": "baseline",
+            "rmse": 14.287629741715852,
+            "mse": 204.1363636363634,
+            "mae": 11.409090909090908,
+            "mape": 8.724098189023834,
+            "config": "Naive (last value)",
             "rank": 1
+          },
+          {
+            "model": "XGBoost",
+            "kind": "model",
+            "rmse": 17.89185593620898,
+            "mse": 320.11850884205654,
+            "mae": 13.607217287700326,
+            "mape": 10.115564885870786,
+            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.24",
+            "rank": 2
           },
           {
             "model": "LSTM",
             "kind": "model",
-            "rmse": 22.08546714429637,
-            "mse": 488.03512089191827,
-            "mae": 16.42175399235169,
-            "mape": 11.746535156480421,
-            "config": "LSTM(1x64) lookback=60, direct 30-step, 16 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.17",
-            "rank": 2
-          },
-          {
-            "model": "Holt-Winters",
-            "kind": "model",
-            "rmse": 22.490832020632986,
-            "mse": 505.8375249803301,
-            "mae": 17.89945506607311,
-            "mape": 12.637600887948604,
-            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x1.17",
+            "rmse": 17.95353097404295,
+            "mse": 322.40062604442676,
+            "mae": 14.252251402588037,
+            "mape": 10.583372936459886,
+            "config": "LSTM(1x64) lookback=60, direct 30-step, 18 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.24",
             "rank": 3
           },
           {
             "model": "ARIMA",
             "kind": "model",
-            "rmse": 24.182689394735586,
-            "mse": 584.8024663622571,
-            "mae": 18.29301709235102,
-            "mape": 13.495651694182827,
-            "config": "ARIMA(2, 0, 2) + 2015-2020 seasonal prior x1.17",
+            "rmse": 18.810598714269684,
+            "mse": 353.8386239892843,
+            "mae": 14.768442766098246,
+            "mape": 10.890989380244237,
+            "config": "ARIMA(2, 0, 2) + 2015-2020 seasonal prior x1.24",
             "rank": 4
           },
           {
-            "model": "XGBoost",
+            "model": "SARIMA",
             "kind": "model",
-            "rmse": 32.016630213226826,
-            "mse": 1025.0646102105088,
-            "mae": 24.618270324018972,
-            "mape": 17.6209375896644,
-            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.17",
+            "rmse": 18.992542144780035,
+            "mse": 360.7166571212458,
+            "mae": 14.775128602466346,
+            "mape": 10.872030874418787,
+            "config": "SARIMA(2, 0, 2)x(0, 0, 1, 7) + 2015-2020 seasonal prior x1.24",
             "rank": 5
-          },
-          {
-            "model": "Prophet",
-            "kind": "model",
-            "rmse": 32.34220634514765,
-            "mse": 1046.0183112721088,
-            "mae": 27.398117690893404,
-            "mape": 20.32011913136866,
-            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.17",
-            "rank": 6
           },
           {
             "model": "Seasonal naive (weekly)",
             "kind": "baseline",
-            "rmse": 38.910711613395975,
-            "mse": 1514.0434782608686,
-            "mae": 29.695652173913032,
-            "mape": 19.60296197388107,
+            "rmse": 19.92029572617287,
+            "mse": 396.81818181818113,
+            "mae": 17.363636363636346,
+            "mape": 13.525917450368375,
             "config": "Seasonal naive (weekly)",
+            "rank": 6
+          },
+          {
+            "model": "Prophet",
+            "kind": "model",
+            "rmse": 21.20431299703409,
+            "mse": 449.62288967618883,
+            "mae": 16.695194580601402,
+            "mape": 12.244684963730235,
+            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.24",
             "rank": 7
           },
           {
-            "model": "Naive (last value)",
-            "kind": "baseline",
-            "rmse": 43.8113544941114,
-            "mse": 1919.434782608695,
-            "mae": 38.65217391304347,
-            "mape": 26.024570737902675,
-            "config": "Naive (last value)",
+            "model": "Holt-Winters",
+            "kind": "model",
+            "rmse": 21.458014378971868,
+            "mse": 460.4463810881634,
+            "mae": 16.88634593084743,
+            "mape": 12.396387399267,
+            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x1.24",
             "rank": 8
           },
           {
             "model": "Seasonal naive (annual)",
             "kind": "baseline",
-            "rmse": 76.65280277923985,
-            "mse": 5875.652173913041,
-            "mae": 59.56521739130435,
-            "mape": 42.6525959165635,
+            "rmse": 32.127586560179374,
+            "mse": 1032.1818181818182,
+            "mae": 25.181818181818173,
+            "mape": 20.617947471361823,
             "config": "Seasonal naive (annual)",
             "rank": 9
           }
@@ -120,33 +127,33 @@
         "windows": [
           {
             "window": 0,
-            "test_start": "2026-10-14",
-            "test_end": "2026-11-12"
+            "test_start": "2026-11-29",
+            "test_end": "2026-12-28"
           },
           {
             "window": 1,
-            "test_start": "2026-08-30",
-            "test_end": "2026-09-28"
+            "test_start": "2026-10-15",
+            "test_end": "2026-11-13"
           },
           {
             "window": 2,
-            "test_start": "2026-07-16",
-            "test_end": "2026-08-14"
+            "test_start": "2026-08-31",
+            "test_end": "2026-09-29"
           },
           {
             "window": 3,
-            "test_start": "2026-06-01",
-            "test_end": "2026-06-30"
+            "test_start": "2026-07-17",
+            "test_end": "2026-08-15"
           },
           {
             "window": 4,
-            "test_start": "2026-04-17",
-            "test_end": "2026-05-16"
+            "test_start": "2026-06-02",
+            "test_end": "2026-07-01"
           },
           {
             "window": 5,
-            "test_start": "2026-03-03",
-            "test_end": "2026-04-01"
+            "test_start": "2026-04-18",
+            "test_end": "2026-05-17"
           },
           {
             "window": 6,
@@ -169,734 +176,536 @@
             "test_end": "2025-11-30"
           }
         ],
-        "best_model": "ARIMA",
+        "best_model": "XGBoost",
         "best_model_beats_baseline": true,
         "best_baseline": "Naive (last value)",
         "most_frequent_window_winner": "Naive (last value)",
         "ranking": [
           {
-            "model": "ARIMA",
-            "kind": "model",
-            "mean_rmse": 32.32043733288033,
-            "std_rmse": 12.412422791360525,
-            "mean_mae": 26.074428235004056,
-            "mean_mape": 20.483462362498816,
-            "mean_rank": 4.1,
-            "win_rate": 0.1,
-            "beat_baseline_rate": 0.3,
-            "n_windows": 10
-          },
-          {
-            "model": "SARIMA",
-            "kind": "model",
-            "mean_rmse": 32.34402729651849,
-            "std_rmse": 12.072592278733339,
-            "mean_mae": 25.941167343207088,
-            "mean_mape": 20.280567083806453,
-            "mean_rank": 4.5,
-            "win_rate": 0.0,
-            "beat_baseline_rate": 0.3,
-            "n_windows": 10
-          },
-          {
-            "model": "Naive (last value)",
-            "kind": "baseline",
-            "mean_rmse": 33.434648655051056,
-            "std_rmse": 25.651463694066106,
-            "mean_mae": 27.31648400215097,
-            "mean_mape": 23.040068875578278,
-            "mean_rank": 3.1,
-            "win_rate": 0.4,
-            "beat_baseline_rate": null,
-            "n_windows": 10
-          },
-          {
-            "model": "LSTM",
-            "kind": "model",
-            "mean_rmse": 34.199187088953806,
-            "std_rmse": 11.264571272656376,
-            "mean_mae": 27.5782901398564,
-            "mean_mape": 22.306567331638966,
-            "mean_rank": 5.2,
-            "win_rate": 0.0,
-            "beat_baseline_rate": 0.2,
-            "n_windows": 10
-          },
-          {
-            "model": "Prophet",
-            "kind": "model",
-            "mean_rmse": 34.744724249469954,
-            "std_rmse": 20.69515815959015,
-            "mean_mae": 28.60861723779042,
-            "mean_mape": 24.454335348844417,
-            "mean_rank": 3.8,
-            "win_rate": 0.2,
-            "beat_baseline_rate": 0.5,
-            "n_windows": 10
-          },
-          {
             "model": "XGBoost",
             "kind": "model",
-            "mean_rmse": 36.31278831459431,
-            "std_rmse": 12.833033579571515,
-            "mean_mae": 29.418102477240534,
-            "mean_mape": 25.132027791881946,
-            "mean_rank": 5.4,
-            "win_rate": 0.2,
-            "beat_baseline_rate": 0.3,
-            "n_windows": 10
-          },
-          {
-            "model": "Holt-Winters",
-            "kind": "model",
-            "mean_rmse": 37.66604252368161,
-            "std_rmse": 26.641587146394656,
-            "mean_mae": 30.525617259879784,
-            "mean_mape": 25.37090717510737,
-            "mean_rank": 4.5,
-            "win_rate": 0.1,
-            "beat_baseline_rate": 0.2,
-            "n_windows": 10
-          },
-          {
-            "model": "Seasonal naive (weekly)",
-            "kind": "baseline",
-            "mean_rmse": 38.71839113454259,
-            "std_rmse": 19.98604910216325,
-            "mean_mae": 30.43971516434765,
-            "mean_mape": 26.394493163821856,
-            "mean_rank": 5.7,
-            "win_rate": 0.0,
-            "beat_baseline_rate": null,
-            "n_windows": 10
-          },
-          {
-            "model": "Seasonal naive (annual)",
-            "kind": "baseline",
-            "mean_rmse": 44.421527797090874,
-            "std_rmse": 19.617143307284564,
-            "mean_mae": 35.25598659003831,
-            "mean_mape": 30.60903179409718,
-            "mean_rank": 8.5,
-            "win_rate": 0.0,
-            "beat_baseline_rate": null,
-            "n_windows": 6
-          }
-        ]
-      },
-      "failed": []
-    },
-    "Bengaluru": {
-      "final_holdout": {
-        "test_start": "2026-09-30",
-        "test_end": "2026-10-29",
-        "best_model": "XGBoost",
-        "best_model_beats_baseline": true,
-        "best_baseline": "Naive (last value)",
-        "ranking": [
-          {
-            "model": "XGBoost",
-            "kind": "model",
-            "rmse": 24.296052547499485,
-            "mse": 590.2981693908562,
-            "mae": 21.085945208305382,
-            "mape": 27.319428830614818,
-            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.50",
-            "rank": 1
-          },
-          {
-            "model": "Holt-Winters",
-            "kind": "model",
-            "rmse": 24.662228411526897,
-            "mse": 608.2255102223245,
-            "mae": 21.323357094006955,
-            "mape": 28.83867396983881,
-            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x1.50",
-            "rank": 2
-          },
-          {
-            "model": "Naive (last value)",
-            "kind": "baseline",
-            "rmse": 26.30258707725387,
-            "mse": 691.8260869565223,
-            "mae": 22.608695652173925,
-            "mape": 26.395797467335534,
-            "config": "Naive (last value)",
-            "rank": 3
-          },
-          {
-            "model": "Prophet",
-            "kind": "model",
-            "rmse": 26.719633369437712,
-            "mse": 713.9388073971694,
-            "mae": 23.55592525709306,
-            "mape": 29.08849905795327,
-            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.50",
-            "rank": 4
-          },
-          {
-            "model": "ARIMA",
-            "kind": "model",
-            "rmse": 28.27663340902865,
-            "mse": 799.5679969485954,
-            "mae": 24.859154027513846,
-            "mape": 28.8860113766985,
-            "config": "ARIMA(3, 0, 0) + 2015-2020 seasonal prior x1.50",
-            "rank": 5
-          },
-          {
-            "model": "SARIMA",
-            "kind": "model",
-            "rmse": 28.403894867336785,
-            "mse": 806.781243634721,
-            "mae": 24.836036329947092,
-            "mape": 28.76188417260038,
-            "config": "SARIMA(2, 0, 2)x(0, 0, 1, 7) + 2015-2020 seasonal prior x1.50",
-            "rank": 6
-          },
-          {
-            "model": "LSTM",
-            "kind": "model",
-            "rmse": 29.272459923680486,
-            "mse": 856.9399133612859,
-            "mae": 25.795018636270772,
-            "mape": 29.82272122547496,
-            "config": "LSTM(1x64) lookback=60, direct 30-step, 16 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.50",
-            "rank": 7
-          },
-          {
-            "model": "Seasonal naive (weekly)",
-            "kind": "baseline",
-            "rmse": 35.09676065815266,
-            "mse": 1231.7826086956522,
-            "mae": 28.652173913043484,
-            "mape": 30.19912966788563,
-            "config": "Seasonal naive (weekly)",
-            "rank": 8
-          },
-          {
-            "model": "Seasonal naive (annual)",
-            "kind": "baseline",
-            "rmse": 37.07161107675369,
-            "mse": 1374.3043478260868,
-            "mae": 30.739130434782613,
-            "mape": 34.03546180030512,
-            "config": "Seasonal naive (annual)",
-            "rank": 9
-          }
-        ]
-      },
-      "multi_window": {
-        "windows": [
-          {
-            "window": 0,
-            "test_start": "2026-10-14",
-            "test_end": "2026-11-12"
-          },
-          {
-            "window": 1,
-            "test_start": "2026-08-30",
-            "test_end": "2026-09-28"
-          },
-          {
-            "window": 2,
-            "test_start": "2026-07-16",
-            "test_end": "2026-08-14"
-          },
-          {
-            "window": 3,
-            "test_start": "2026-06-01",
-            "test_end": "2026-06-30"
-          },
-          {
-            "window": 4,
-            "test_start": "2026-04-17",
-            "test_end": "2026-05-16"
-          },
-          {
-            "window": 5,
-            "test_start": "2026-03-03",
-            "test_end": "2026-04-01"
-          },
-          {
-            "window": 6,
-            "test_start": "2026-01-30",
-            "test_end": "2026-02-28"
-          },
-          {
-            "window": 7,
-            "test_start": "2025-12-31",
-            "test_end": "2026-01-29"
-          },
-          {
-            "window": 8,
-            "test_start": "2025-12-01",
-            "test_end": "2025-12-30"
-          },
-          {
-            "window": 9,
-            "test_start": "2025-11-01",
-            "test_end": "2025-11-30"
-          }
-        ],
-        "best_model": "ARIMA",
-        "best_model_beats_baseline": true,
-        "best_baseline": "Seasonal naive (weekly)",
-        "most_frequent_window_winner": "ARIMA",
-        "ranking": [
-          {
-            "model": "ARIMA",
-            "kind": "model",
-            "mean_rmse": 29.210696572847247,
-            "std_rmse": 12.134067785208785,
-            "mean_mae": 24.154368495131347,
-            "mean_mape": 27.263064980159907,
-            "mean_rank": 3.5,
+            "mean_rmse": 30.97893830124835,
+            "std_rmse": 19.654515573577484,
+            "mean_mae": 25.035626869448443,
+            "mean_mape": 20.993841874172706,
+            "mean_rank": 3.4,
             "win_rate": 0.3,
             "beat_baseline_rate": 0.5,
             "n_windows": 10
           },
           {
-            "model": "SARIMA",
+            "model": "ARIMA",
             "kind": "model",
-            "mean_rmse": 29.6862098018782,
-            "std_rmse": 12.174967124184981,
-            "mean_mae": 24.34979418799635,
-            "mean_mape": 26.923874491806366,
-            "mean_rank": 4.1,
+            "mean_rmse": 31.3883474534441,
+            "std_rmse": 16.837830017826764,
+            "mean_mae": 26.03251985238225,
+            "mean_mape": 20.267327471372226,
+            "mean_rank": 3.5,
             "win_rate": 0.2,
             "beat_baseline_rate": 0.4,
             "n_windows": 10
           },
           {
-            "model": "Seasonal naive (weekly)",
-            "kind": "baseline",
-            "mean_rmse": 30.785700450517318,
-            "std_rmse": 8.62772928010951,
-            "mean_mae": 24.70811672380184,
-            "mean_mape": 32.599432005858134,
-            "mean_rank": 4.1,
-            "win_rate": 0.1,
-            "beat_baseline_rate": null,
+            "model": "SARIMA",
+            "kind": "model",
+            "mean_rmse": 31.606116755959658,
+            "std_rmse": 17.155450235295636,
+            "mean_mae": 26.23747777444168,
+            "mean_mape": 20.268799809745968,
+            "mean_rank": 4.0,
+            "win_rate": 0.0,
+            "beat_baseline_rate": 0.4,
             "n_windows": 10
           },
           {
-            "model": "Holt-Winters",
+            "model": "Prophet",
             "kind": "model",
-            "mean_rmse": 31.062740840099174,
-            "std_rmse": 9.409555501465647,
-            "mean_mae": 26.27505162632162,
-            "mean_mape": 34.77196004833648,
-            "mean_rank": 4.6,
+            "mean_rmse": 32.5371205920886,
+            "std_rmse": 22.45077478222603,
+            "mean_mae": 27.621515386867678,
+            "mean_mape": 22.552572767238054,
+            "mean_rank": 4.5,
             "win_rate": 0.1,
+            "beat_baseline_rate": 0.5,
+            "n_windows": 10
+          },
+          {
+            "model": "LSTM",
+            "kind": "model",
+            "mean_rmse": 33.06842139128844,
+            "std_rmse": 18.467639341930273,
+            "mean_mae": 27.580946793651435,
+            "mean_mape": 21.882673680987242,
+            "mean_rank": 4.6,
+            "win_rate": 0.0,
             "beat_baseline_rate": 0.3,
             "n_windows": 10
           },
           {
             "model": "Naive (last value)",
             "kind": "baseline",
-            "mean_rmse": 31.458082901332016,
-            "std_rmse": 8.739295140913184,
-            "mean_mae": 26.690513376352754,
-            "mean_mape": 36.0083067135473,
-            "mean_rank": 4.5,
-            "win_rate": 0.1,
+            "mean_rmse": 34.62922459800434,
+            "std_rmse": 31.7553026678808,
+            "mean_mae": 29.90735343452676,
+            "mean_mape": 23.41993832254752,
+            "mean_rank": 3.4,
+            "win_rate": 0.4,
             "beat_baseline_rate": null,
             "n_windows": 10
           },
           {
+            "model": "Seasonal naive (weekly)",
+            "kind": "baseline",
+            "mean_rmse": 38.93101566950037,
+            "std_rmse": 24.34557454694293,
+            "mean_mae": 32.075710446876506,
+            "mean_mape": 27.162574576074622,
+            "mean_rank": 6.3,
+            "win_rate": 0.0,
+            "beat_baseline_rate": null,
+            "n_windows": 10
+          },
+          {
+            "model": "Holt-Winters",
+            "kind": "model",
+            "mean_rmse": 41.42806332919827,
+            "std_rmse": 33.154657791253406,
+            "mean_mae": 35.71404805938536,
+            "mean_mape": 27.71071080610212,
+            "mean_rank": 6.6,
+            "win_rate": 0.0,
+            "beat_baseline_rate": 0.0,
+            "n_windows": 10
+          },
+          {
+            "model": "Seasonal naive (annual)",
+            "kind": "baseline",
+            "mean_rmse": 32.813046196443054,
+            "std_rmse": 9.678555938581002,
+            "mean_mae": 27.02333197879175,
+            "mean_mape": 26.348857945597246,
+            "mean_rank": 8.5,
+            "win_rate": 0.0,
+            "beat_baseline_rate": null,
+            "n_windows": 6
+          }
+        ],
+        "manual_choice": {
+          "model": "ARIMA",
+          "reason": "near-tie: the lowest-error model is less than 5% better",
+          "set_on": "2026-12-29"
+        }
+      },
+      "failed": [
+        {
+          "window": 6,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 7,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 8,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 9,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        }
+      ]
+    },
+    "Bengaluru": {
+      "final_holdout": {
+        "test_start": "2026-11-29",
+        "test_end": "2026-12-28",
+        "best_model": "Prophet",
+        "best_model_beats_baseline": false,
+        "best_baseline": "Seasonal naive (annual)",
+        "ranking": [
+          {
+            "model": "Seasonal naive (annual)",
+            "kind": "baseline",
+            "rmse": 15.040853457409677,
+            "mse": 226.2272727272726,
+            "mae": 12.136363636363633,
+            "mape": 13.052044901906854,
+            "config": "Seasonal naive (annual)",
+            "rank": 1
+          },
+          {
             "model": "Prophet",
             "kind": "model",
-            "mean_rmse": 31.65892146715168,
-            "std_rmse": 13.352897912952962,
-            "mean_mae": 25.9159025353963,
-            "mean_mape": 32.69835605556174,
-            "mean_rank": 4.3,
-            "win_rate": 0.1,
+            "rmse": 16.727532408568138,
+            "mse": 279.8103404796974,
+            "mae": 14.721335908709978,
+            "mape": 14.995653578613267,
+            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.24",
+            "rank": 2
+          },
+          {
+            "model": "LSTM",
+            "kind": "model",
+            "rmse": 18.226241778284933,
+            "mse": 332.20108026255946,
+            "mae": 16.129025320424546,
+            "mape": 16.2064668250968,
+            "config": "LSTM(1x64) lookback=60, direct 30-step, 17 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.24",
+            "rank": 3
+          },
+          {
+            "model": "XGBoost",
+            "kind": "model",
+            "rmse": 18.657783204095367,
+            "mse": 348.1128740910231,
+            "mae": 15.582139907951351,
+            "mape": 17.301155353969897,
+            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.24",
+            "rank": 4
+          },
+          {
+            "model": "SARIMA",
+            "kind": "model",
+            "rmse": 18.91668420884672,
+            "mse": 357.8409414572309,
+            "mae": 16.746292502970512,
+            "mape": 16.736121799223614,
+            "config": "SARIMA(1, 0, 1)x(0, 0, 1, 7) + 2015-2020 seasonal prior x1.24",
+            "rank": 5
+          },
+          {
+            "model": "ARIMA",
+            "kind": "model",
+            "rmse": 19.38775678212152,
+            "mse": 375.885113042699,
+            "mae": 17.068932184470683,
+            "mape": 17.002201499852855,
+            "config": "ARIMA(1, 0, 3) + 2015-2020 seasonal prior x1.24",
+            "rank": 6
+          },
+          {
+            "model": "Holt-Winters",
+            "kind": "model",
+            "rmse": 24.89679879506979,
+            "mse": 619.8505902421886,
+            "mae": 22.19839441054657,
+            "mape": 21.59823938788678,
+            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x1.24",
+            "rank": 7
+          },
+          {
+            "model": "Naive (last value)",
+            "kind": "baseline",
+            "rmse": 31.11050684838864,
+            "mse": 967.8636363636364,
+            "mae": 27.40909090909091,
+            "mape": 26.352690453007003,
+            "config": "Naive (last value)",
+            "rank": 8
+          },
+          {
+            "model": "Seasonal naive (weekly)",
+            "kind": "baseline",
+            "rmse": 35.571950134391514,
+            "mse": 1265.3636363636363,
+            "mae": 31.454545454545453,
+            "mape": 32.38098375232261,
+            "config": "Seasonal naive (weekly)",
+            "rank": 9
+          }
+        ]
+      },
+      "multi_window": {
+        "windows": [
+          {
+            "window": 0,
+            "test_start": "2026-11-29",
+            "test_end": "2026-12-28"
+          },
+          {
+            "window": 1,
+            "test_start": "2026-10-15",
+            "test_end": "2026-11-13"
+          },
+          {
+            "window": 2,
+            "test_start": "2026-08-31",
+            "test_end": "2026-09-29"
+          },
+          {
+            "window": 3,
+            "test_start": "2026-07-17",
+            "test_end": "2026-08-15"
+          },
+          {
+            "window": 4,
+            "test_start": "2026-06-02",
+            "test_end": "2026-07-01"
+          },
+          {
+            "window": 5,
+            "test_start": "2026-04-18",
+            "test_end": "2026-05-17"
+          },
+          {
+            "window": 6,
+            "test_start": "2026-01-30",
+            "test_end": "2026-02-28"
+          },
+          {
+            "window": 7,
+            "test_start": "2025-12-31",
+            "test_end": "2026-01-29"
+          },
+          {
+            "window": 8,
+            "test_start": "2025-12-01",
+            "test_end": "2025-12-30"
+          },
+          {
+            "window": 9,
+            "test_start": "2025-11-01",
+            "test_end": "2025-11-30"
+          }
+        ],
+        "best_model": "ARIMA",
+        "best_model_beats_baseline": true,
+        "best_baseline": "Seasonal naive (weekly)",
+        "most_frequent_window_winner": "Seasonal naive (annual)",
+        "ranking": [
+          {
+            "model": "ARIMA",
+            "kind": "model",
+            "mean_rmse": 18.383130859557507,
+            "std_rmse": 6.842674623508885,
+            "mean_mae": 15.369714103536998,
+            "mean_mape": 18.259165780898456,
+            "mean_rank": 4.0,
+            "win_rate": 0.2,
+            "beat_baseline_rate": 0.4,
+            "n_windows": 10
+          },
+          {
+            "model": "SARIMA",
+            "kind": "model",
+            "mean_rmse": 18.441352884558906,
+            "std_rmse": 6.778054525006546,
+            "mean_mae": 15.44728742110864,
+            "mean_mape": 18.321442162555822,
+            "mean_rank": 4.0,
+            "win_rate": 0.0,
             "beat_baseline_rate": 0.4,
             "n_windows": 10
           },
           {
             "model": "LSTM",
             "kind": "model",
-            "mean_rmse": 31.93835827265347,
-            "std_rmse": 11.157553406153536,
-            "mean_mae": 26.02834651569168,
-            "mean_mape": 28.383892327005753,
-            "mean_rank": 5.8,
+            "mean_rmse": 19.53246261829738,
+            "std_rmse": 6.27005380034487,
+            "mean_mae": 16.245609106758415,
+            "mean_mape": 18.903716595471792,
+            "mean_rank": 5.0,
             "win_rate": 0.0,
             "beat_baseline_rate": 0.2,
+            "n_windows": 10
+          },
+          {
+            "model": "Prophet",
+            "kind": "model",
+            "mean_rmse": 19.794034619113003,
+            "std_rmse": 7.880345551747484,
+            "mean_mae": 16.114764009266587,
+            "mean_mape": 19.88122852159038,
+            "mean_rank": 4.6,
+            "win_rate": 0.2,
+            "beat_baseline_rate": 0.4,
             "n_windows": 10
           },
           {
             "model": "XGBoost",
             "kind": "model",
-            "mean_rmse": 34.23435070815931,
-            "std_rmse": 11.016104261305626,
-            "mean_mae": 28.156368036790496,
-            "mean_mape": 32.15342510651706,
-            "mean_rank": 6.4,
-            "win_rate": 0.0,
+            "mean_rmse": 20.10949628813525,
+            "std_rmse": 7.8970101842982885,
+            "mean_mae": 16.44973790989967,
+            "mean_mape": 19.759674385264283,
+            "mean_rank": 5.1,
+            "win_rate": 0.1,
             "beat_baseline_rate": 0.2,
+            "n_windows": 10
+          },
+          {
+            "model": "Holt-Winters",
+            "kind": "model",
+            "mean_rmse": 21.511768384163965,
+            "std_rmse": 8.220751216207892,
+            "mean_mae": 18.22323512650916,
+            "mean_mape": 22.8857407882595,
+            "mean_rank": 4.9,
+            "win_rate": 0.0,
+            "beat_baseline_rate": 0.3,
+            "n_windows": 10
+          },
+          {
+            "model": "Seasonal naive (weekly)",
+            "kind": "baseline",
+            "mean_rmse": 21.90477198513718,
+            "std_rmse": 7.437087978651077,
+            "mean_mae": 17.78843515310394,
+            "mean_mape": 22.138700249549576,
+            "mean_rank": 5.8,
+            "win_rate": 0.0,
+            "beat_baseline_rate": null,
+            "n_windows": 10
+          },
+          {
+            "model": "Naive (last value)",
+            "kind": "baseline",
+            "mean_rmse": 22.55555963162147,
+            "std_rmse": 8.449765773382936,
+            "mean_mae": 19.3719131575892,
+            "mean_mape": 24.367382766961015,
+            "mean_rank": 5.3,
+            "win_rate": 0.2,
+            "beat_baseline_rate": null,
             "n_windows": 10
           },
           {
             "model": "Seasonal naive (annual)",
             "kind": "baseline",
-            "mean_rmse": 32.36086052552731,
-            "std_rmse": 6.512733749869476,
-            "mean_mae": 27.00008514261388,
-            "mean_mape": 34.26741907548159,
-            "mean_rank": 6.833333333333333,
-            "win_rate": 0.1,
+            "mean_rmse": 16.963252406039093,
+            "std_rmse": 4.712304946478148,
+            "mean_mae": 14.057029103293468,
+            "mean_mape": 19.258790270306985,
+            "mean_rank": 4.5,
+            "win_rate": 0.3,
             "beat_baseline_rate": null,
             "n_windows": 6
           }
         ]
       },
-      "failed": []
+      "failed": [
+        {
+          "window": 6,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 7,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 8,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 9,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        }
+      ]
     },
     "Chennai": {
       "final_holdout": {
-        "test_start": "2026-09-30",
-        "test_end": "2026-10-29",
-        "best_model": "SARIMA",
-        "best_model_beats_baseline": true,
-        "best_baseline": "Seasonal naive (weekly)",
-        "ranking": [
-          {
-            "model": "SARIMA",
-            "kind": "model",
-            "rmse": 20.762195468006375,
-            "mse": 431.0687606517044,
-            "mae": 16.845338517680823,
-            "mape": 22.502377817253745,
-            "config": "SARIMA(1, 0, 0)x(0, 0, 1, 7) + 2015-2020 seasonal prior x1.50",
-            "rank": 1
-          },
-          {
-            "model": "ARIMA",
-            "kind": "model",
-            "rmse": 21.295255844203815,
-            "mse": 453.48792147009675,
-            "mae": 17.77582353149484,
-            "mape": 24.81136247443338,
-            "config": "ARIMA(1, 0, 3) + 2015-2020 seasonal prior x1.50",
-            "rank": 2
-          },
-          {
-            "model": "Seasonal naive (weekly)",
-            "kind": "baseline",
-            "rmse": 22.468335206608472,
-            "mse": 504.82608695652175,
-            "mae": 17.608695652173918,
-            "mape": 23.933837440817037,
-            "config": "Seasonal naive (weekly)",
-            "rank": 3
-          },
-          {
-            "model": "XGBoost",
-            "kind": "model",
-            "rmse": 22.76662928135031,
-            "mse": 518.3194088344372,
-            "mae": 18.106107125317926,
-            "mape": 23.046280220328534,
-            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.50",
-            "rank": 4
-          },
-          {
-            "model": "LSTM",
-            "kind": "model",
-            "rmse": 23.162042396502354,
-            "mse": 537.2192320360094,
-            "mae": 20.03236836562162,
-            "mape": 30.004537161102192,
-            "config": "LSTM(1x64) lookback=60, direct 30-step, 24 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.50",
-            "rank": 5
-          },
-          {
-            "model": "Naive (last value)",
-            "kind": "baseline",
-            "rmse": 24.78691800825238,
-            "mse": 614.3913043478261,
-            "mae": 21.347826086956523,
-            "mape": 30.983496073673518,
-            "config": "Naive (last value)",
-            "rank": 6
-          },
-          {
-            "model": "Holt-Winters",
-            "kind": "model",
-            "rmse": 28.347164671918993,
-            "mse": 803.5617449368923,
-            "mae": 24.38402738671564,
-            "mape": 38.82042870795544,
-            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x1.50",
-            "rank": 7
-          },
-          {
-            "model": "Prophet",
-            "kind": "model",
-            "rmse": 39.121580394758006,
-            "mse": 1530.498052583514,
-            "mae": 32.126636329446576,
-            "mape": 52.38553707178213,
-            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.50",
-            "rank": 8
-          },
-          {
-            "model": "Seasonal naive (annual)",
-            "kind": "baseline",
-            "rmse": 55.999223597102336,
-            "mse": 3135.9130434782633,
-            "mae": 26.434782608695652,
-            "mape": 37.25003290767926,
-            "config": "Seasonal naive (annual)",
-            "rank": 9
-          }
-        ]
-      },
-      "multi_window": {
-        "windows": [
-          {
-            "window": 0,
-            "test_start": "2026-09-30",
-            "test_end": "2026-10-29"
-          },
-          {
-            "window": 1,
-            "test_start": "2026-08-16",
-            "test_end": "2026-09-14"
-          },
-          {
-            "window": 2,
-            "test_start": "2026-07-02",
-            "test_end": "2026-07-31"
-          },
-          {
-            "window": 3,
-            "test_start": "2026-05-18",
-            "test_end": "2026-06-16"
-          },
-          {
-            "window": 4,
-            "test_start": "2026-04-03",
-            "test_end": "2026-05-02"
-          }
-        ],
-        "best_model": "XGBoost",
-        "best_model_beats_baseline": true,
-        "best_baseline": "Naive (last value)",
-        "most_frequent_window_winner": "SARIMA",
-        "ranking": [
-          {
-            "model": "XGBoost",
-            "kind": "model",
-            "mean_rmse": 19.455918453079523,
-            "std_rmse": 11.689653930539638,
-            "mean_mae": 16.51091777864565,
-            "mean_mape": 21.05178645428655,
-            "mean_rank": 4.6,
-            "win_rate": 0.0,
-            "beat_baseline_rate": 0.2,
-            "n_windows": 5
-          },
-          {
-            "model": "Naive (last value)",
-            "kind": "baseline",
-            "mean_rmse": 19.502756624486928,
-            "std_rmse": 14.53444203327288,
-            "mean_mae": 16.818454106280193,
-            "mean_mape": 22.168253884323168,
-            "mean_rank": 4.0,
-            "win_rate": 0.2,
-            "beat_baseline_rate": null,
-            "n_windows": 5
-          },
-          {
-            "model": "LSTM",
-            "kind": "model",
-            "mean_rmse": 19.520776747027572,
-            "std_rmse": 9.347219692759438,
-            "mean_mae": 16.86714795037254,
-            "mean_mape": 24.402450588729167,
-            "mean_rank": 4.6,
-            "win_rate": 0.0,
-            "beat_baseline_rate": 0.2,
-            "n_windows": 5
-          },
-          {
-            "model": "ARIMA",
-            "kind": "model",
-            "mean_rmse": 20.03452555199288,
-            "std_rmse": 10.91737013532618,
-            "mean_mae": 17.331057117125155,
-            "mean_mape": 25.3051512314441,
-            "mean_rank": 3.8,
-            "win_rate": 0.2,
-            "beat_baseline_rate": 0.4,
-            "n_windows": 5
-          },
-          {
-            "model": "SARIMA",
-            "kind": "model",
-            "mean_rmse": 20.553548199874392,
-            "std_rmse": 7.724435616245877,
-            "mean_mae": 17.749315347508382,
-            "mean_mape": 26.245905001365465,
-            "mean_rank": 4.2,
-            "win_rate": 0.2,
-            "beat_baseline_rate": 0.2,
-            "n_windows": 5
-          },
-          {
-            "model": "Seasonal naive (weekly)",
-            "kind": "baseline",
-            "mean_rmse": 21.036643177577865,
-            "std_rmse": 8.580346035404846,
-            "mean_mae": 17.790813204508858,
-            "mean_mape": 24.577185506786158,
-            "mean_rank": 5.2,
-            "win_rate": 0.0,
-            "beat_baseline_rate": null,
-            "n_windows": 5
-          },
-          {
-            "model": "Holt-Winters",
-            "kind": "model",
-            "mean_rmse": 21.62360786708951,
-            "std_rmse": 16.995085964711006,
-            "mean_mae": 18.967501612393136,
-            "mean_mape": 25.842348622542026,
-            "mean_rank": 5.0,
-            "win_rate": 0.2,
-            "beat_baseline_rate": 0.2,
-            "n_windows": 5
-          },
-          {
-            "model": "Prophet",
-            "kind": "model",
-            "mean_rmse": 26.421151284990742,
-            "std_rmse": 16.33284934485906,
-            "mean_mae": 23.040836827666958,
-            "mean_mape": 33.15399814868266,
-            "mean_rank": 6.4,
-            "win_rate": 0.0,
-            "beat_baseline_rate": 0.0,
-            "n_windows": 5
-          },
-          {
-            "model": "Seasonal naive (annual)",
-            "kind": "baseline",
-            "mean_rmse": 29.431885173412162,
-            "std_rmse": 15.504006476728994,
-            "mean_mae": 20.1036231884058,
-            "mean_mape": 30.22034291847482,
-            "mean_rank": 7.2,
-            "win_rate": 0.2,
-            "beat_baseline_rate": null,
-            "n_windows": 5
-          }
-        ]
-      },
-      "failed": []
-    },
-    "Delhi": {
-      "final_holdout": {
-        "test_start": "2026-09-30",
-        "test_end": "2026-10-29",
-        "best_model": "ARIMA",
+        "test_start": "2026-11-29",
+        "test_end": "2026-12-28",
+        "best_model": "Prophet",
         "best_model_beats_baseline": true,
         "best_baseline": "Seasonal naive (annual)",
         "ranking": [
           {
-            "model": "ARIMA",
+            "model": "Prophet",
             "kind": "model",
-            "rmse": 63.86004458685559,
-            "mse": 4078.1052946351833,
-            "mae": 51.83703051142309,
-            "mape": 36.37462733498782,
-            "config": "ARIMA(3, 0, 0) + 2015-2020 seasonal prior x1.22",
+            "rmse": 31.366207540022092,
+            "mse": 983.8389754437388,
+            "mae": 27.959514822698633,
+            "mape": 33.126922763666386,
+            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.49",
             "rank": 1
-          },
-          {
-            "model": "SARIMA",
-            "kind": "model",
-            "rmse": 64.17184915678206,
-            "mse": 4118.02622420079,
-            "mae": 52.259345919098095,
-            "mape": 36.746953446674944,
-            "config": "SARIMA(1, 0, 2)x(0, 0, 1, 7) + 2015-2020 seasonal prior x1.22",
-            "rank": 2
-          },
-          {
-            "model": "LSTM",
-            "kind": "model",
-            "rmse": 64.84726457578279,
-            "mse": 4208.76756862206,
-            "mae": 52.05467303286707,
-            "mape": 36.50157267751916,
-            "config": "LSTM(1x64) lookback=60, direct 30-step, 20 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.22",
-            "rank": 3
-          },
-          {
-            "model": "Seasonal naive (annual)",
-            "kind": "baseline",
-            "rmse": 70.99173252539002,
-            "mse": 5039.82608695652,
-            "mae": 63.21739130434783,
-            "mape": 40.13639282083991,
-            "config": "Seasonal naive (annual)",
-            "rank": 4
           },
           {
             "model": "XGBoost",
             "kind": "model",
-            "rmse": 75.22024490907327,
-            "mse": 5658.085244180963,
-            "mae": 65.03781444731968,
-            "mape": 43.357489586967944,
-            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.22",
+            "rmse": 36.821963749135335,
+            "mse": 1355.8570143426368,
+            "mae": 29.66939494319061,
+            "mape": 43.08439118382324,
+            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.49",
+            "rank": 2
+          },
+          {
+            "model": "ARIMA",
+            "kind": "model",
+            "rmse": 36.980327693931116,
+            "mse": 1367.5446363505287,
+            "mae": 32.70121712928876,
+            "mape": 33.38951374981977,
+            "config": "ARIMA(3, 0, 2) + 2015-2020 seasonal prior x1.49",
+            "rank": 3
+          },
+          {
+            "model": "LSTM",
+            "kind": "model",
+            "rmse": 37.35849612177319,
+            "mse": 1399.3272906488921,
+            "mae": 31.225936806983515,
+            "mape": 37.4122494507912,
+            "config": "LSTM(1x64) lookback=60, direct 30-step, 51 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.49",
+            "rank": 4
+          },
+          {
+            "model": "SARIMA",
+            "kind": "model",
+            "rmse": 39.09060755636371,
+            "mse": 1528.0755991256397,
+            "mae": 34.571401543804896,
+            "mape": 34.002058927439464,
+            "config": "SARIMA(2, 0, 2)x(0, 0, 1, 7) + 2015-2020 seasonal prior x1.49",
             "rank": 5
           },
           {
-            "model": "Seasonal naive (weekly)",
+            "model": "Seasonal naive (annual)",
             "kind": "baseline",
-            "rmse": 93.95512342278789,
-            "mse": 8827.565217391306,
-            "mae": 76.78260869565217,
-            "mape": 40.32996698643557,
-            "config": "Seasonal naive (weekly)",
+            "rmse": 40.66886427894356,
+            "mse": 1653.9565217391312,
+            "mae": 33.0,
+            "mape": 37.10117516157621,
+            "config": "Seasonal naive (annual)",
             "rank": 6
           },
           {
             "model": "Holt-Winters",
             "kind": "model",
-            "rmse": 94.85012945184535,
-            "mse": 8996.547057031821,
-            "mae": 83.50081009984724,
-            "mape": 43.66952333796532,
-            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x1.22",
+            "rmse": 42.26512735292958,
+            "mse": 1786.3409901593566,
+            "mae": 36.69652260701902,
+            "mape": 34.5149372940471,
+            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x1.49",
             "rank": 7
-          },
-          {
-            "model": "Prophet",
-            "kind": "model",
-            "rmse": 103.7236459097503,
-            "mse": 10758.59472081126,
-            "mae": 87.62923612277825,
-            "mape": 57.53517044433018,
-            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.22",
-            "rank": 8
           },
           {
             "model": "Naive (last value)",
             "kind": "baseline",
-            "rmse": 129.50323145204425,
-            "mse": 16771.086956521744,
-            "mae": 114.47826086956523,
-            "mape": 59.142756713427566,
+            "rmse": 46.46644418053323,
+            "mse": 2159.130434782611,
+            "mae": 39.65217391304349,
+            "mape": 36.25746025055913,
             "config": "Naive (last value)",
+            "rank": 8
+          },
+          {
+            "model": "Seasonal naive (weekly)",
+            "kind": "baseline",
+            "rmse": 58.46738221101313,
+            "mse": 3418.4347826086946,
+            "mae": 49.99999999999998,
+            "mape": 46.541681449192666,
+            "config": "Seasonal naive (weekly)",
             "rank": 9
           }
         ]
@@ -905,33 +714,33 @@
         "windows": [
           {
             "window": 0,
-            "test_start": "2026-10-14",
-            "test_end": "2026-11-12"
+            "test_start": "2026-11-29",
+            "test_end": "2026-12-28"
           },
           {
             "window": 1,
-            "test_start": "2026-08-30",
-            "test_end": "2026-09-28"
+            "test_start": "2026-10-15",
+            "test_end": "2026-11-13"
           },
           {
             "window": 2,
-            "test_start": "2026-07-16",
-            "test_end": "2026-08-14"
+            "test_start": "2026-08-31",
+            "test_end": "2026-09-29"
           },
           {
             "window": 3,
-            "test_start": "2026-06-01",
-            "test_end": "2026-06-30"
+            "test_start": "2026-07-17",
+            "test_end": "2026-08-15"
           },
           {
             "window": 4,
-            "test_start": "2026-04-17",
-            "test_end": "2026-05-16"
+            "test_start": "2026-06-02",
+            "test_end": "2026-07-01"
           },
           {
             "window": 5,
-            "test_start": "2026-03-03",
-            "test_end": "2026-04-01"
+            "test_start": "2026-04-18",
+            "test_end": "2026-05-17"
           },
           {
             "window": 6,
@@ -956,29 +765,17 @@
         ],
         "best_model": "XGBoost",
         "best_model_beats_baseline": true,
-        "best_baseline": "Naive (last value)",
-        "most_frequent_window_winner": "SARIMA",
+        "best_baseline": "Seasonal naive (weekly)",
+        "most_frequent_window_winner": "Prophet",
         "ranking": [
           {
             "model": "XGBoost",
             "kind": "model",
-            "mean_rmse": 62.111623563780924,
-            "std_rmse": 30.417411803392753,
-            "mean_mae": 50.57421196619847,
-            "mean_mape": 28.116876985514004,
-            "mean_rank": 4.3,
-            "win_rate": 0.1,
-            "beat_baseline_rate": 0.7,
-            "n_windows": 10
-          },
-          {
-            "model": "Prophet",
-            "kind": "model",
-            "mean_rmse": 64.85018970969983,
-            "std_rmse": 24.437639785538348,
-            "mean_mae": 52.237198337375105,
-            "mean_mape": 30.15864642241355,
-            "mean_rank": 4.2,
+            "mean_rmse": 29.538447639087742,
+            "std_rmse": 15.155640243250923,
+            "mean_mae": 24.364836982843876,
+            "mean_mape": 28.00743594426016,
+            "mean_rank": 3.2,
             "win_rate": 0.2,
             "beat_baseline_rate": 0.6,
             "n_windows": 10
@@ -986,84 +783,387 @@
           {
             "model": "ARIMA",
             "kind": "model",
-            "mean_rmse": 65.11066388267105,
-            "std_rmse": 36.83268070090406,
-            "mean_mae": 54.5688841629595,
-            "mean_mape": 26.419631093875495,
-            "mean_rank": 3.1,
-            "win_rate": 0.1,
-            "beat_baseline_rate": 0.7,
+            "mean_rmse": 31.277099065064398,
+            "std_rmse": 18.82103930256777,
+            "mean_mae": 26.135627283747517,
+            "mean_mape": 27.33611745410837,
+            "mean_rank": 3.9,
+            "win_rate": 0.0,
+            "beat_baseline_rate": 0.5,
+            "n_windows": 10
+          },
+          {
+            "model": "LSTM",
+            "kind": "model",
+            "mean_rmse": 31.468925352594603,
+            "std_rmse": 17.60445626530969,
+            "mean_mae": 26.032825233803635,
+            "mean_mape": 28.84094854240276,
+            "mean_rank": 4.8,
+            "win_rate": 0.0,
+            "beat_baseline_rate": 0.4,
             "n_windows": 10
           },
           {
             "model": "SARIMA",
             "kind": "model",
-            "mean_rmse": 65.15636621098338,
-            "std_rmse": 36.77808553161545,
-            "mean_mae": 54.549063236525896,
-            "mean_mape": 26.45636659100515,
+            "mean_rmse": 31.6190055724495,
+            "std_rmse": 17.772191944890384,
+            "mean_mae": 26.048166147489553,
+            "mean_mape": 27.277827741382577,
+            "mean_rank": 5.0,
+            "win_rate": 0.1,
+            "beat_baseline_rate": 0.3,
+            "n_windows": 10
+          },
+          {
+            "model": "Prophet",
+            "kind": "model",
+            "mean_rmse": 34.72057608148539,
+            "std_rmse": 16.537481031585532,
+            "mean_mae": 30.656144371483766,
+            "mean_mape": 35.742634845828135,
+            "mean_rank": 5.3,
+            "win_rate": 0.3,
+            "beat_baseline_rate": 0.3,
+            "n_windows": 10
+          },
+          {
+            "model": "Seasonal naive (weekly)",
+            "kind": "baseline",
+            "mean_rmse": 36.92076509800678,
+            "std_rmse": 20.47565662679416,
+            "mean_mae": 30.44882553606238,
+            "mean_mape": 32.2558594482895,
+            "mean_rank": 5.8,
+            "win_rate": 0.0,
+            "beat_baseline_rate": null,
+            "n_windows": 10
+          },
+          {
+            "model": "Naive (last value)",
+            "kind": "baseline",
+            "mean_rmse": 39.448463064245544,
+            "std_rmse": 28.171391808896793,
+            "mean_mae": 34.55420532423847,
+            "mean_mape": 37.414904184780056,
+            "mean_rank": 5.3,
+            "win_rate": 0.2,
+            "beat_baseline_rate": null,
+            "n_windows": 10
+          },
+          {
+            "model": "Holt-Winters",
+            "kind": "model",
+            "mean_rmse": 39.92368967081325,
+            "std_rmse": 29.746631522164787,
+            "mean_mae": 35.08663844556928,
+            "mean_mape": 38.01945641005587,
+            "mean_rank": 4.8,
+            "win_rate": 0.1,
+            "beat_baseline_rate": 0.2,
+            "n_windows": 10
+          },
+          {
+            "model": "Seasonal naive (annual)",
+            "kind": "baseline",
+            "mean_rmse": 22.476236201242894,
+            "std_rmse": 11.766087722312871,
+            "mean_mae": 18.075390776833807,
+            "mean_mape": 25.52688598263259,
+            "mean_rank": 5.5,
+            "win_rate": 0.1,
+            "beat_baseline_rate": null,
+            "n_windows": 6
+          }
+        ]
+      },
+      "failed": [
+        {
+          "window": 6,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 7,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 8,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 9,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        }
+      ]
+    },
+    "Delhi": {
+      "final_holdout": {
+        "test_start": "2026-11-29",
+        "test_end": "2026-12-28",
+        "best_model": "SARIMA",
+        "best_model_beats_baseline": true,
+        "best_baseline": "Naive (last value)",
+        "ranking": [
+          {
+            "model": "SARIMA",
+            "kind": "model",
+            "rmse": 58.958993120721516,
+            "mse": 3476.1628698092873,
+            "mae": 46.541826138387876,
+            "mape": 21.10121939399951,
+            "config": "SARIMA(1, 0, 1)x(0, 0, 1, 7) + 2015-2020 seasonal prior x1.09",
+            "rank": 1
+          },
+          {
+            "model": "ARIMA",
+            "kind": "model",
+            "rmse": 59.04435128086402,
+            "mse": 3486.235418178069,
+            "mae": 47.10780114661389,
+            "mape": 21.272917811086952,
+            "config": "ARIMA(3, 0, 2) + 2015-2020 seasonal prior x1.09",
+            "rank": 2
+          },
+          {
+            "model": "LSTM",
+            "kind": "model",
+            "rmse": 59.957205919624705,
+            "mse": 3596.4993204463663,
+            "mae": 46.413065290653925,
+            "mape": 21.192513782514165,
+            "config": "LSTM(1x64) lookback=60, direct 30-step, 16 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x1.09",
+            "rank": 3
+          },
+          {
+            "model": "Naive (last value)",
+            "kind": "baseline",
+            "rmse": 61.94878670250971,
+            "mse": 3837.6521739130435,
+            "mae": 50.34782608695652,
+            "mape": 22.007114789972544,
+            "config": "Naive (last value)",
+            "rank": 4
+          },
+          {
+            "model": "Holt-Winters",
+            "kind": "model",
+            "rmse": 65.70085870846694,
+            "mse": 4316.602835029936,
+            "mae": 47.166895530144295,
+            "mape": 22.920763247541558,
+            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x1.09",
+            "rank": 5
+          },
+          {
+            "model": "Prophet",
+            "kind": "model",
+            "rmse": 71.11234121414478,
+            "mse": 5056.965072956955,
+            "mae": 64.88452384662554,
+            "mape": 25.041954241824094,
+            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x1.09",
+            "rank": 6
+          },
+          {
+            "model": "XGBoost",
+            "kind": "model",
+            "rmse": 71.49280924551003,
+            "mse": 5111.221773814885,
+            "mae": 51.37932036517633,
+            "mape": 25.318120737267662,
+            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x1.09",
+            "rank": 7
+          },
+          {
+            "model": "Seasonal naive (weekly)",
+            "kind": "baseline",
+            "rmse": 73.72068319294648,
+            "mse": 5434.739130434781,
+            "mae": 65.69565217391303,
+            "mape": 25.068780974680433,
+            "config": "Seasonal naive (weekly)",
+            "rank": 8
+          },
+          {
+            "model": "Seasonal naive (annual)",
+            "kind": "baseline",
+            "rmse": 100.04955293992204,
+            "mse": 10009.913043478262,
+            "mae": 70.78260869565213,
+            "mape": 33.52283672058645,
+            "config": "Seasonal naive (annual)",
+            "rank": 9
+          }
+        ]
+      },
+      "multi_window": {
+        "windows": [
+          {
+            "window": 0,
+            "test_start": "2026-11-29",
+            "test_end": "2026-12-28"
+          },
+          {
+            "window": 1,
+            "test_start": "2026-10-15",
+            "test_end": "2026-11-13"
+          },
+          {
+            "window": 2,
+            "test_start": "2026-08-31",
+            "test_end": "2026-09-29"
+          },
+          {
+            "window": 3,
+            "test_start": "2026-07-17",
+            "test_end": "2026-08-15"
+          },
+          {
+            "window": 4,
+            "test_start": "2026-06-02",
+            "test_end": "2026-07-01"
+          },
+          {
+            "window": 5,
+            "test_start": "2026-04-18",
+            "test_end": "2026-05-17"
+          },
+          {
+            "window": 6,
+            "test_start": "2026-01-30",
+            "test_end": "2026-02-28"
+          },
+          {
+            "window": 7,
+            "test_start": "2025-12-31",
+            "test_end": "2026-01-29"
+          },
+          {
+            "window": 8,
+            "test_start": "2025-12-01",
+            "test_end": "2025-12-30"
+          },
+          {
+            "window": 9,
+            "test_start": "2025-11-01",
+            "test_end": "2025-11-30"
+          }
+        ],
+        "best_model": "SARIMA",
+        "best_model_beats_baseline": true,
+        "best_baseline": "Seasonal naive (weekly)",
+        "most_frequent_window_winner": "SARIMA",
+        "ranking": [
+          {
+            "model": "SARIMA",
+            "kind": "model",
+            "mean_rmse": 58.571897406728986,
+            "std_rmse": 29.614724316666265,
+            "mean_mae": 49.30180727854618,
+            "mean_mape": 25.041416217729257,
+            "mean_rank": 2.7,
+            "win_rate": 0.3,
+            "beat_baseline_rate": 0.7,
+            "n_windows": 10
+          },
+          {
+            "model": "ARIMA",
+            "kind": "model",
+            "mean_rmse": 58.69907865908367,
+            "std_rmse": 29.417831232256507,
+            "mean_mae": 49.479368178173274,
+            "mean_mape": 25.1578159685972,
             "mean_rank": 2.9,
             "win_rate": 0.2,
             "beat_baseline_rate": 0.7,
             "n_windows": 10
           },
           {
+            "model": "Prophet",
+            "kind": "model",
+            "mean_rmse": 60.68434732824219,
+            "std_rmse": 21.319012344468195,
+            "mean_mae": 49.64912402416995,
+            "mean_mape": 28.05991107001632,
+            "mean_rank": 4.6,
+            "win_rate": 0.1,
+            "beat_baseline_rate": 0.5,
+            "n_windows": 10
+          },
+          {
             "model": "LSTM",
             "kind": "model",
-            "mean_rmse": 68.69905813780149,
-            "std_rmse": 38.4236831650967,
-            "mean_mae": 57.923510252892356,
-            "mean_mape": 28.93484631159899,
-            "mean_rank": 4.3,
-            "win_rate": 0.1,
+            "mean_rmse": 61.47595538683963,
+            "std_rmse": 30.24376691030097,
+            "mean_mae": 51.33805750868686,
+            "mean_mape": 25.612060864872756,
+            "mean_rank": 3.8,
+            "win_rate": 0.0,
             "beat_baseline_rate": 0.7,
+            "n_windows": 10
+          },
+          {
+            "model": "XGBoost",
+            "kind": "model",
+            "mean_rmse": 69.48335884091402,
+            "std_rmse": 37.03195675885585,
+            "mean_mae": 58.202152240731394,
+            "mean_mape": 30.142041597033703,
+            "mean_rank": 5.1,
+            "win_rate": 0.1,
+            "beat_baseline_rate": 0.4,
+            "n_windows": 10
+          },
+          {
+            "model": "Seasonal naive (weekly)",
+            "kind": "baseline",
+            "mean_rmse": 86.38585140953158,
+            "std_rmse": 33.35096856594354,
+            "mean_mae": 71.8247720803341,
+            "mean_mape": 40.48985041377424,
+            "mean_rank": 6.6,
+            "win_rate": 0.1,
+            "beat_baseline_rate": null,
+            "n_windows": 10
+          },
+          {
+            "model": "Naive (last value)",
+            "kind": "baseline",
+            "mean_rmse": 86.83726867613277,
+            "std_rmse": 37.704642326375925,
+            "mean_mae": 77.34752694559153,
+            "mean_mape": 44.15961717902153,
+            "mean_rank": 6.1,
+            "win_rate": 0.0,
+            "beat_baseline_rate": null,
             "n_windows": 10
           },
           {
             "model": "Holt-Winters",
             "kind": "model",
-            "mean_rmse": 83.99540070662192,
-            "std_rmse": 33.29067838979151,
-            "mean_mae": 71.82388455670204,
-            "mean_mape": 40.9398157244791,
+            "mean_rmse": 87.95430953452959,
+            "std_rmse": 36.37296066743809,
+            "mean_mae": 76.71005411334491,
+            "mean_mape": 45.84940291116984,
             "mean_rank": 6.2,
             "win_rate": 0.1,
             "beat_baseline_rate": 0.2,
             "n_windows": 10
           },
           {
-            "model": "Naive (last value)",
-            "kind": "baseline",
-            "mean_rmse": 86.45800061411009,
-            "std_rmse": 42.068531207213915,
-            "mean_mae": 74.79245513208306,
-            "mean_mape": 40.22157920867219,
-            "mean_rank": 6.1,
-            "win_rate": 0.1,
-            "beat_baseline_rate": null,
-            "n_windows": 10
-          },
-          {
-            "model": "Seasonal naive (weekly)",
-            "kind": "baseline",
-            "mean_rmse": 88.50323696357366,
-            "std_rmse": 38.48265092684081,
-            "mean_mae": 73.18697435638906,
-            "mean_mape": 41.17026344836976,
-            "mean_rank": 6.4,
-            "win_rate": 0.1,
-            "beat_baseline_rate": null,
-            "n_windows": 10
-          },
-          {
             "model": "Seasonal naive (annual)",
             "kind": "baseline",
-            "mean_rmse": 67.19402771174269,
-            "std_rmse": 25.60158967528986,
-            "mean_mae": 49.9365208599404,
-            "mean_mape": 37.159618806114786,
-            "mean_rank": 6.5,
-            "win_rate": 0.0,
+            "mean_rmse": 65.65310371639018,
+            "std_rmse": 29.05415471770957,
+            "mean_mae": 51.50019851185517,
+            "mean_mape": 35.94463319349979,
+            "mean_rank": 5.666666666666667,
+            "win_rate": 0.1,
             "beat_baseline_rate": null,
             "n_windows": 6
           }
@@ -1074,257 +1174,33 @@
           "reason": "SARIMA is the best Delhi model on the 2015-2020 data; on the live windows it ties ARIMA and is about 5% behind XGBoost"
         }
       },
-      "failed": []
+      "failed": [
+        {
+          "window": 6,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 7,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 8,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 9,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        }
+      ]
     },
     "Hyderabad": {
       "final_holdout": {
-        "test_start": "2026-09-30",
-        "test_end": "2026-10-29",
-        "best_model": "SARIMA",
-        "best_model_beats_baseline": true,
-        "best_baseline": "Seasonal naive (annual)",
-        "ranking": [
-          {
-            "model": "SARIMA",
-            "kind": "model",
-            "rmse": 12.526181770448344,
-            "mse": 156.90522974631241,
-            "mae": 10.11259352026686,
-            "mape": 13.032363509595543,
-            "config": "SARIMA(1, 0, 2)x(0, 0, 1, 7) + 2015-2020 seasonal prior x0.66",
-            "rank": 1
-          },
-          {
-            "model": "ARIMA",
-            "kind": "model",
-            "rmse": 12.880164135966204,
-            "mse": 165.89862816943003,
-            "mae": 10.770883155522403,
-            "mape": 13.768063343142394,
-            "config": "ARIMA(1, 0, 3) + 2015-2020 seasonal prior x0.66",
-            "rank": 2
-          },
-          {
-            "model": "XGBoost",
-            "kind": "model",
-            "rmse": 14.590846570961899,
-            "mse": 212.89280365735058,
-            "mae": 10.655919495944461,
-            "mape": 14.244325107273156,
-            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x0.66",
-            "rank": 3
-          },
-          {
-            "model": "Holt-Winters",
-            "kind": "model",
-            "rmse": 15.45677494113068,
-            "mse": 238.91189158076537,
-            "mae": 14.133605714385107,
-            "mape": 17.288059982979686,
-            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x0.66",
-            "rank": 4
-          },
-          {
-            "model": "LSTM",
-            "kind": "model",
-            "rmse": 15.803779524252297,
-            "mse": 250.36921409403962,
-            "mae": 14.423830908293924,
-            "mape": 17.47656699022118,
-            "config": "LSTM(1x64) lookback=60, direct 30-step, 33 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x0.66",
-            "rank": 5
-          },
-          {
-            "model": "Seasonal naive (annual)",
-            "kind": "baseline",
-            "rmse": 16.34678535077609,
-            "mse": 267.21739130434787,
-            "mae": 12.60869565217391,
-            "mape": 15.782097774137274,
-            "config": "Seasonal naive (annual)",
-            "rank": 6
-          },
-          {
-            "model": "Naive (last value)",
-            "kind": "baseline",
-            "rmse": 18.443804191204123,
-            "mse": 340.17391304347876,
-            "mae": 17.217391304347835,
-            "mape": 20.74808835054232,
-            "config": "Naive (last value)",
-            "rank": 7
-          },
-          {
-            "model": "Prophet",
-            "kind": "model",
-            "rmse": 23.34772237497096,
-            "mse": 545.1161400987196,
-            "mae": 22.00691967405179,
-            "mape": 26.57758540785077,
-            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x0.66",
-            "rank": 8
-          },
-          {
-            "model": "Seasonal naive (weekly)",
-            "kind": "baseline",
-            "rmse": 27.30583629285457,
-            "mse": 745.6086956521737,
-            "mae": 25.78260869565217,
-            "mape": 31.20674608620748,
-            "config": "Seasonal naive (weekly)",
-            "rank": 9
-          }
-        ]
-      },
-      "multi_window": {
-        "windows": [
-          {
-            "window": 0,
-            "test_start": "2026-09-30",
-            "test_end": "2026-10-29"
-          },
-          {
-            "window": 1,
-            "test_start": "2026-08-16",
-            "test_end": "2026-09-14"
-          },
-          {
-            "window": 2,
-            "test_start": "2026-07-02",
-            "test_end": "2026-07-31"
-          },
-          {
-            "window": 3,
-            "test_start": "2026-05-18",
-            "test_end": "2026-06-16"
-          },
-          {
-            "window": 4,
-            "test_start": "2026-04-03",
-            "test_end": "2026-05-02"
-          }
-        ],
-        "best_model": "Holt-Winters",
-        "best_model_beats_baseline": true,
-        "best_baseline": "Naive (last value)",
-        "most_frequent_window_winner": "SARIMA",
-        "ranking": [
-          {
-            "model": "Holt-Winters",
-            "kind": "model",
-            "mean_rmse": 9.066083894424331,
-            "std_rmse": 4.0557602264565356,
-            "mean_mae": 7.83575536578793,
-            "mean_mape": 11.8159126136427,
-            "mean_rank": 3.2,
-            "win_rate": 0.2,
-            "beat_baseline_rate": 0.6,
-            "n_windows": 5
-          },
-          {
-            "model": "Naive (last value)",
-            "kind": "baseline",
-            "mean_rmse": 10.275813724182274,
-            "std_rmse": 5.5694509948463145,
-            "mean_mae": 8.927181964573276,
-            "mean_mape": 13.343398770381475,
-            "mean_rank": 3.8,
-            "win_rate": 0.0,
-            "beat_baseline_rate": null,
-            "n_windows": 5
-          },
-          {
-            "model": "SARIMA",
-            "kind": "model",
-            "mean_rmse": 10.974404318331903,
-            "std_rmse": 5.331259050871855,
-            "mean_mae": 9.194883567200302,
-            "mean_mape": 15.90806783624738,
-            "mean_rank": 3.2,
-            "win_rate": 0.4,
-            "beat_baseline_rate": 0.6,
-            "n_windows": 5
-          },
-          {
-            "model": "ARIMA",
-            "kind": "model",
-            "mean_rmse": 11.018746806392736,
-            "std_rmse": 5.291915527520894,
-            "mean_mae": 9.265796575711336,
-            "mean_mape": 15.962649640253648,
-            "mean_rank": 3.0,
-            "win_rate": 0.0,
-            "beat_baseline_rate": 0.6,
-            "n_windows": 5
-          },
-          {
-            "model": "Prophet",
-            "kind": "model",
-            "mean_rmse": 11.68575783344586,
-            "std_rmse": 6.891032272300146,
-            "mean_mae": 10.188072755204264,
-            "mean_mape": 15.413854287981618,
-            "mean_rank": 5.2,
-            "win_rate": 0.2,
-            "beat_baseline_rate": 0.2,
-            "n_windows": 5
-          },
-          {
-            "model": "XGBoost",
-            "kind": "model",
-            "mean_rmse": 12.146543499915888,
-            "std_rmse": 5.249920326248874,
-            "mean_mae": 9.662351982097169,
-            "mean_mape": 16.507589495027382,
-            "mean_rank": 4.8,
-            "win_rate": 0.2,
-            "beat_baseline_rate": 0.4,
-            "n_windows": 5
-          },
-          {
-            "model": "LSTM",
-            "kind": "model",
-            "mean_rmse": 15.229216454451716,
-            "std_rmse": 5.942360100156311,
-            "mean_mae": 13.867878051412996,
-            "mean_mape": 23.997986302248957,
-            "mean_rank": 6.8,
-            "win_rate": 0.0,
-            "beat_baseline_rate": 0.2,
-            "n_windows": 5
-          },
-          {
-            "model": "Seasonal naive (weekly)",
-            "kind": "baseline",
-            "mean_rmse": 15.505577623906026,
-            "std_rmse": 8.56000780261361,
-            "mean_mae": 13.520595813204508,
-            "mean_mape": 19.756906836814654,
-            "mean_rank": 7.0,
-            "win_rate": 0.0,
-            "beat_baseline_rate": null,
-            "n_windows": 5
-          },
-          {
-            "model": "Seasonal naive (annual)",
-            "kind": "baseline",
-            "mean_rmse": 18.799570622042523,
-            "std_rmse": 6.980736763912464,
-            "mean_mae": 16.927590982286635,
-            "mean_mape": 29.66806310523602,
-            "mean_rank": 8.0,
-            "win_rate": 0.0,
-            "beat_baseline_rate": null,
-            "n_windows": 5
-          }
-        ]
-      },
-      "failed": []
-    },
-    "Lucknow": {
-      "final_holdout": {
-        "test_start": "2026-09-30",
-        "test_end": "2026-10-29",
+        "test_start": "2026-11-29",
+        "test_end": "2026-12-28",
         "best_model": "Prophet",
         "best_model_beats_baseline": true,
         "best_baseline": "Naive (last value)",
@@ -1332,90 +1208,90 @@
           {
             "model": "Prophet",
             "kind": "model",
-            "rmse": 22.597587460277143,
-            "mse": 510.6509590248748,
-            "mae": 19.402538357870878,
-            "mape": 26.020100365403533,
-            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x0.70",
+            "rmse": 7.96141377856349,
+            "mse": 63.38410935350059,
+            "mae": 6.215218049766322,
+            "mape": 8.361365783776147,
+            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x0.67",
             "rank": 1
           },
           {
             "model": "Holt-Winters",
             "kind": "model",
-            "rmse": 23.002140075478312,
-            "mse": 529.0984480519254,
-            "mae": 19.685812916315854,
-            "mape": 26.309392667821264,
-            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x0.70",
+            "rmse": 8.167595232592218,
+            "mse": 66.70961188346313,
+            "mae": 5.567882365608786,
+            "mape": 7.102070454824416,
+            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x0.67",
             "rank": 2
           },
           {
             "model": "Naive (last value)",
             "kind": "baseline",
-            "rmse": 24.273800512164293,
-            "mse": 589.2173913043475,
-            "mae": 20.08695652173913,
-            "mape": 23.54830448189464,
+            "rmse": 8.62251854662874,
+            "mse": 74.34782608695659,
+            "mae": 5.913043478260872,
+            "mape": 7.675294754696582,
             "config": "Naive (last value)",
             "rank": 3
           },
           {
-            "model": "LSTM",
+            "model": "XGBoost",
             "kind": "model",
-            "rmse": 25.457204953502323,
-            "mse": 648.0783455778865,
-            "mae": 22.66659530756103,
-            "mape": 30.884543988870732,
-            "config": "LSTM(1x64) lookback=60, direct 30-step, 26 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x0.70",
+            "rmse": 8.934495958585286,
+            "mse": 79.82521803397681,
+            "mae": 7.159561475683416,
+            "mape": 9.664275408771475,
+            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x0.67",
             "rank": 4
           },
           {
-            "model": "SARIMA",
-            "kind": "model",
-            "rmse": 25.742276272152267,
-            "mse": 662.6647876718137,
-            "mae": 23.73072451889461,
-            "mape": 32.72119045608379,
-            "config": "SARIMA(2, 0, 0)x(0, 0, 1, 7) + 2015-2020 seasonal prior x0.70",
+            "model": "Seasonal naive (weekly)",
+            "kind": "baseline",
+            "rmse": 10.98219903535598,
+            "mse": 120.60869565217384,
+            "mae": 8.69565217391304,
+            "mape": 11.363907295935805,
+            "config": "Seasonal naive (weekly)",
             "rank": 5
           },
           {
             "model": "ARIMA",
             "kind": "model",
-            "rmse": 26.09882708632525,
-            "mse": 681.1487752819046,
-            "mae": 24.009268365964417,
-            "mape": 33.00741636544617,
-            "config": "ARIMA(2, 0, 0) + 2015-2020 seasonal prior x0.70",
+            "rmse": 11.199844785988452,
+            "mse": 125.43652323023272,
+            "mae": 9.835229039192322,
+            "mape": 14.073346743958059,
+            "config": "ARIMA(1, 0, 3) + 2015-2020 seasonal prior x0.67",
             "rank": 6
           },
           {
-            "model": "XGBoost",
+            "model": "LSTM",
             "kind": "model",
-            "rmse": 37.28074231267386,
-            "mse": 1389.853747383991,
-            "mae": 35.61472986692173,
-            "mape": 47.84487857588464,
-            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x0.70",
+            "rmse": 12.532712661326846,
+            "mse": 173.69359574553698,
+            "mae": 11.396176824161492,
+            "mape": 16.18267866231335,
+            "config": "LSTM(1x64) lookback=60, direct 30-step, 20 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x0.67",
             "rank": 7
           },
           {
-            "model": "Seasonal naive (weekly)",
-            "kind": "baseline",
-            "rmse": 39.107988731315444,
-            "mse": 1529.4347826086957,
-            "mae": 30.82608695652174,
-            "mape": 34.14941050242663,
-            "config": "Seasonal naive (weekly)",
+            "model": "SARIMA",
+            "kind": "model",
+            "rmse": 12.868950599156546,
+            "mse": 165.60988952353165,
+            "mae": 11.368285741922957,
+            "mape": 16.34129721689952,
+            "config": "SARIMA(1, 0, 0)x(0, 0, 1, 7) + 2015-2020 seasonal prior x0.67",
             "rank": 8
           },
           {
             "model": "Seasonal naive (annual)",
             "kind": "baseline",
-            "rmse": 70.83876364521483,
-            "mse": 5018.130434782609,
-            "mae": 50.130434782608695,
-            "mape": 62.93390782239214,
+            "rmse": 27.983690902412054,
+            "mse": 783.0869565217391,
+            "mae": 25.782608695652176,
+            "mape": 36.39802504867287,
             "config": "Seasonal naive (annual)",
             "rank": 9
           }
@@ -1425,146 +1301,493 @@
         "windows": [
           {
             "window": 0,
-            "test_start": "2026-09-30",
-            "test_end": "2026-10-29"
+            "test_start": "2026-11-29",
+            "test_end": "2026-12-28"
           },
           {
             "window": 1,
-            "test_start": "2026-08-16",
-            "test_end": "2026-09-14"
+            "test_start": "2026-10-15",
+            "test_end": "2026-11-13"
           },
           {
             "window": 2,
-            "test_start": "2026-07-02",
-            "test_end": "2026-07-31"
+            "test_start": "2026-08-31",
+            "test_end": "2026-09-29"
           },
           {
             "window": 3,
-            "test_start": "2026-05-18",
-            "test_end": "2026-06-16"
+            "test_start": "2026-07-17",
+            "test_end": "2026-08-15"
           },
           {
             "window": 4,
-            "test_start": "2026-04-03",
-            "test_end": "2026-05-02"
+            "test_start": "2026-06-02",
+            "test_end": "2026-07-01"
+          },
+          {
+            "window": 5,
+            "test_start": "2026-04-18",
+            "test_end": "2026-05-17"
+          },
+          {
+            "window": 6,
+            "test_start": "2026-01-30",
+            "test_end": "2026-02-28"
+          },
+          {
+            "window": 7,
+            "test_start": "2025-12-31",
+            "test_end": "2026-01-29"
+          },
+          {
+            "window": 8,
+            "test_start": "2025-12-01",
+            "test_end": "2025-12-30"
+          },
+          {
+            "window": 9,
+            "test_start": "2025-11-01",
+            "test_end": "2025-11-30"
           }
         ],
-        "best_model": "SARIMA",
+        "best_model": "ARIMA",
         "best_model_beats_baseline": true,
         "best_baseline": "Naive (last value)",
-        "most_frequent_window_winner": "XGBoost",
+        "most_frequent_window_winner": "Prophet",
         "ranking": [
-          {
-            "model": "SARIMA",
-            "kind": "model",
-            "mean_rmse": 25.18687053562401,
-            "std_rmse": 10.278637940024634,
-            "mean_mae": 21.326262240057595,
-            "mean_mape": 26.76670767268373,
-            "mean_rank": 3.4,
-            "win_rate": 0.2,
-            "beat_baseline_rate": 0.4,
-            "n_windows": 5
-          },
           {
             "model": "ARIMA",
             "kind": "model",
-            "mean_rmse": 25.223685683355356,
-            "std_rmse": 10.291435180667943,
-            "mean_mae": 21.365285475125958,
-            "mean_mape": 26.82436754015937,
-            "mean_rank": 4.0,
-            "win_rate": 0.0,
-            "beat_baseline_rate": 0.4,
-            "n_windows": 5
+            "mean_rmse": 10.760657397360506,
+            "std_rmse": 3.334784063883666,
+            "mean_mae": 9.235979261028598,
+            "mean_mape": 13.882594564506803,
+            "mean_rank": 4.8,
+            "win_rate": 0.1,
+            "beat_baseline_rate": 0.5,
+            "n_windows": 10
           },
           {
-            "model": "XGBoost",
+            "model": "SARIMA",
             "kind": "model",
-            "mean_rmse": 26.58825425219988,
-            "std_rmse": 11.93306465493645,
-            "mean_mae": 23.391972158754562,
-            "mean_mape": 31.984103664984957,
-            "mean_rank": 4.0,
-            "win_rate": 0.4,
-            "beat_baseline_rate": 0.6,
-            "n_windows": 5
+            "mean_rmse": 10.85344146063468,
+            "std_rmse": 3.4539976477667675,
+            "mean_mae": 9.31599628437505,
+            "mean_mape": 14.011095493811837,
+            "mean_rank": 4.4,
+            "win_rate": 0.2,
+            "beat_baseline_rate": 0.5,
+            "n_windows": 10
           },
           {
             "model": "LSTM",
             "kind": "model",
-            "mean_rmse": 26.86792042340561,
-            "std_rmse": 10.19085876468207,
-            "mean_mae": 22.443914565903196,
-            "mean_mape": 27.983938096408746,
-            "mean_rank": 5.2,
-            "win_rate": 0.0,
-            "beat_baseline_rate": 0.4,
-            "n_windows": 5
-          },
-          {
-            "model": "Holt-Winters",
-            "kind": "model",
-            "mean_rmse": 27.049524510003028,
-            "std_rmse": 14.218287230638511,
-            "mean_mae": 22.308247094939603,
-            "mean_mape": 27.37206195560434,
-            "mean_rank": 4.2,
-            "win_rate": 0.0,
-            "beat_baseline_rate": 0.4,
-            "n_windows": 5
+            "mean_rmse": 11.767503846118299,
+            "std_rmse": 4.221107134102948,
+            "mean_mae": 10.074578563167254,
+            "mean_mape": 15.779087952864177,
+            "mean_rank": 5.4,
+            "win_rate": 0.1,
+            "beat_baseline_rate": 0.3,
+            "n_windows": 10
           },
           {
             "model": "Prophet",
             "kind": "model",
-            "mean_rmse": 27.62577641624447,
-            "std_rmse": 12.102304907202122,
-            "mean_mae": 23.602374906373093,
-            "mean_mape": 31.29747216439315,
-            "mean_rank": 4.6,
-            "win_rate": 0.2,
-            "beat_baseline_rate": 0.6,
-            "n_windows": 5
+            "mean_rmse": 12.055330107653587,
+            "std_rmse": 7.474658465343971,
+            "mean_mae": 10.29223740353242,
+            "mean_mape": 13.002715247547595,
+            "mean_rank": 3.4,
+            "win_rate": 0.5,
+            "beat_baseline_rate": 0.7,
+            "n_windows": 10
           },
           {
             "model": "Naive (last value)",
             "kind": "baseline",
-            "mean_rmse": 27.823671521919643,
-            "std_rmse": 16.11093356482449,
-            "mean_mae": 22.88109500805153,
-            "mean_mape": 26.6176541683454,
-            "mean_rank": 4.8,
-            "win_rate": 0.2,
+            "mean_rmse": 12.136793839730062,
+            "std_rmse": 8.824205118884645,
+            "mean_mae": 10.130205672017798,
+            "mean_mape": 13.37172044997003,
+            "mean_rank": 4.1,
+            "win_rate": 0.1,
             "beat_baseline_rate": null,
-            "n_windows": 5
+            "n_windows": 10
+          },
+          {
+            "model": "Holt-Winters",
+            "kind": "model",
+            "mean_rmse": 12.17523820540451,
+            "std_rmse": 8.988893025662936,
+            "mean_mae": 10.33608557937898,
+            "mean_mape": 13.726568689691458,
+            "mean_rank": 4.1,
+            "win_rate": 0.0,
+            "beat_baseline_rate": 0.5,
+            "n_windows": 10
+          },
+          {
+            "model": "XGBoost",
+            "kind": "model",
+            "mean_rmse": 12.435117860010525,
+            "std_rmse": 7.65162143581621,
+            "mean_mae": 10.754011326134107,
+            "mean_mape": 14.094904581764874,
+            "mean_rank": 4.8,
+            "win_rate": 0.0,
+            "beat_baseline_rate": 0.3,
+            "n_windows": 10
           },
           {
             "model": "Seasonal naive (weekly)",
             "kind": "baseline",
-            "mean_rmse": 32.683664379692345,
-            "std_rmse": 8.287711394457617,
-            "mean_mae": 26.39447665056361,
-            "mean_mape": 36.193158916677916,
-            "mean_rank": 7.6,
+            "mean_rmse": 13.82181229412932,
+            "std_rmse": 8.351059766682754,
+            "mean_mae": 11.617226876327921,
+            "mean_mape": 15.294765811681156,
+            "mean_rank": 5.6,
             "win_rate": 0.0,
             "beat_baseline_rate": null,
-            "n_windows": 5
+            "n_windows": 10
           },
           {
             "model": "Seasonal naive (annual)",
             "kind": "baseline",
-            "mean_rmse": 38.231386192454735,
-            "std_rmse": 22.113219098829603,
-            "mean_mae": 29.047420289855076,
-            "mean_mape": 37.225276885334175,
-            "mean_rank": 7.2,
+            "mean_rmse": 17.93884174061318,
+            "std_rmse": 6.955478081542106,
+            "mean_mae": 15.637709154681916,
+            "mean_mape": 26.669998607318714,
+            "mean_rank": 8.0,
             "win_rate": 0.0,
             "beat_baseline_rate": null,
-            "n_windows": 5
+            "n_windows": 6
+          }
+        ],
+        "manual_choice": {
+          "model": "Holt-Winters",
+          "reason": "kept from before the all-station data, awaiting a decision",
+          "set_on": "2026-12-29"
+        }
+      },
+      "failed": [
+        {
+          "window": 6,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 7,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 8,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 9,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        }
+      ]
+    },
+    "Lucknow": {
+      "final_holdout": {
+        "test_start": "2026-11-29",
+        "test_end": "2026-12-28",
+        "best_model": "SARIMA",
+        "best_model_beats_baseline": true,
+        "best_baseline": "Naive (last value)",
+        "ranking": [
+          {
+            "model": "SARIMA",
+            "kind": "model",
+            "rmse": 46.167350609585945,
+            "mse": 2131.424262308436,
+            "mae": 37.51659920307455,
+            "mape": 26.598459952307994,
+            "config": "SARIMA(2, 0, 0)x(0, 0, 1, 7) + 2015-2020 seasonal prior x0.78",
+            "rank": 1
+          },
+          {
+            "model": "ARIMA",
+            "kind": "model",
+            "rmse": 46.52343834137221,
+            "mse": 2164.4303151034624,
+            "mae": 38.048957827459404,
+            "mape": 26.86389399785927,
+            "config": "ARIMA(2, 0, 0) + 2015-2020 seasonal prior x0.78",
+            "rank": 2
+          },
+          {
+            "model": "LSTM",
+            "kind": "model",
+            "rmse": 47.6249797952183,
+            "mse": 2268.6117424596546,
+            "mae": 39.75568342200682,
+            "mape": 26.126691752190244,
+            "config": "LSTM(1x64) lookback=60, direct 30-step, 26 epochs (early stop), mean of seeds [42, 43, 44] + 2015-2020 seasonal prior x0.78",
+            "rank": 3
+          },
+          {
+            "model": "Naive (last value)",
+            "kind": "baseline",
+            "rmse": 48.662546976713735,
+            "mse": 2368.0434782608713,
+            "mae": 39.7826086956522,
+            "mape": 29.750674403850795,
+            "config": "Naive (last value)",
+            "rank": 4
+          },
+          {
+            "model": "Holt-Winters",
+            "kind": "model",
+            "rmse": 50.388078326114275,
+            "mse": 2538.958437398627,
+            "mae": 39.6839611573694,
+            "mape": 30.98337669730859,
+            "config": "Holt-Winters (add. damped trend, add. seasonal m=7) + 2015-2020 seasonal prior x0.78",
+            "rank": 5
+          },
+          {
+            "model": "XGBoost",
+            "kind": "model",
+            "rmse": 51.278830911023235,
+            "mse": 2629.5184996013118,
+            "mae": 41.89541395618023,
+            "mape": 30.868284249182786,
+            "config": "XGBoost recursive (21 features: lags 1-28, rolling [7, 14, 30], calendar) + 2015-2020 seasonal prior x0.78",
+            "rank": 6
+          },
+          {
+            "model": "Prophet",
+            "kind": "model",
+            "rmse": 59.1904506111969,
+            "mse": 3503.5094435565393,
+            "mae": 49.14098161971936,
+            "mape": 28.21662448513429,
+            "config": "Prophet (weekly, additive) + 2015-2020 seasonal prior x0.78",
+            "rank": 7
+          },
+          {
+            "model": "Seasonal naive (annual)",
+            "kind": "baseline",
+            "rmse": 63.45282396840363,
+            "mse": 4026.2608695652175,
+            "mae": 56.52173913043478,
+            "mape": 38.77035607478543,
+            "config": "Seasonal naive (annual)",
+            "rank": 8
+          },
+          {
+            "model": "Seasonal naive (weekly)",
+            "kind": "baseline",
+            "rmse": 71.67802404108795,
+            "mse": 5137.739130434783,
+            "mae": 54.782608695652186,
+            "mape": 35.04732175126132,
+            "config": "Seasonal naive (weekly)",
+            "rank": 9
           }
         ]
       },
-      "failed": []
+      "multi_window": {
+        "windows": [
+          {
+            "window": 0,
+            "test_start": "2026-11-29",
+            "test_end": "2026-12-28"
+          },
+          {
+            "window": 1,
+            "test_start": "2026-10-15",
+            "test_end": "2026-11-13"
+          },
+          {
+            "window": 2,
+            "test_start": "2026-08-31",
+            "test_end": "2026-09-29"
+          },
+          {
+            "window": 3,
+            "test_start": "2026-07-17",
+            "test_end": "2026-08-15"
+          },
+          {
+            "window": 4,
+            "test_start": "2026-06-02",
+            "test_end": "2026-07-01"
+          },
+          {
+            "window": 5,
+            "test_start": "2026-04-18",
+            "test_end": "2026-05-17"
+          },
+          {
+            "window": 6,
+            "test_start": "2026-01-30",
+            "test_end": "2026-02-28"
+          },
+          {
+            "window": 7,
+            "test_start": "2025-12-31",
+            "test_end": "2026-01-29"
+          },
+          {
+            "window": 8,
+            "test_start": "2025-12-01",
+            "test_end": "2025-12-30"
+          },
+          {
+            "window": 9,
+            "test_start": "2025-11-01",
+            "test_end": "2025-11-30"
+          }
+        ],
+        "best_model": "Prophet",
+        "best_model_beats_baseline": true,
+        "best_baseline": "Seasonal naive (weekly)",
+        "most_frequent_window_winner": "Prophet",
+        "ranking": [
+          {
+            "model": "Prophet",
+            "kind": "model",
+            "mean_rmse": 33.82007286098297,
+            "std_rmse": 15.624624976279014,
+            "mean_mae": 27.299005353742434,
+            "mean_mape": 24.93577807731877,
+            "mean_rank": 3.1,
+            "win_rate": 0.3,
+            "beat_baseline_rate": 0.7,
+            "n_windows": 10
+          },
+          {
+            "model": "SARIMA",
+            "kind": "model",
+            "mean_rmse": 35.21621417522546,
+            "std_rmse": 14.661477333819743,
+            "mean_mae": 28.502131554552523,
+            "mean_mape": 27.71107751366575,
+            "mean_rank": 3.5,
+            "win_rate": 0.2,
+            "beat_baseline_rate": 0.7,
+            "n_windows": 10
+          },
+          {
+            "model": "ARIMA",
+            "kind": "model",
+            "mean_rmse": 36.1852092607325,
+            "std_rmse": 15.458966342182439,
+            "mean_mae": 29.946397723785612,
+            "mean_mape": 28.489126496197024,
+            "mean_rank": 3.3,
+            "win_rate": 0.0,
+            "beat_baseline_rate": 0.7,
+            "n_windows": 10
+          },
+          {
+            "model": "LSTM",
+            "kind": "model",
+            "mean_rmse": 38.00006735785324,
+            "std_rmse": 16.865219165633185,
+            "mean_mae": 31.901644133785396,
+            "mean_mape": 29.803947814284573,
+            "mean_rank": 3.9,
+            "win_rate": 0.0,
+            "beat_baseline_rate": 0.7,
+            "n_windows": 10
+          },
+          {
+            "model": "XGBoost",
+            "kind": "model",
+            "mean_rmse": 39.339006079024706,
+            "std_rmse": 26.22001758912833,
+            "mean_mae": 33.456744031572036,
+            "mean_mape": 30.282958479015196,
+            "mean_rank": 4.0,
+            "win_rate": 0.3,
+            "beat_baseline_rate": 0.5,
+            "n_windows": 10
+          },
+          {
+            "model": "Seasonal naive (weekly)",
+            "kind": "baseline",
+            "mean_rmse": 54.21807990859245,
+            "std_rmse": 24.207822453226214,
+            "mean_mae": 43.60288495372197,
+            "mean_mape": 37.06196092446908,
+            "mean_rank": 6.7,
+            "win_rate": 0.0,
+            "beat_baseline_rate": null,
+            "n_windows": 10
+          },
+          {
+            "model": "Naive (last value)",
+            "kind": "baseline",
+            "mean_rmse": 56.003881799008425,
+            "std_rmse": 34.02148320720786,
+            "mean_mae": 48.516303149594805,
+            "mean_mape": 39.80261462106078,
+            "mean_rank": 6.5,
+            "win_rate": 0.1,
+            "beat_baseline_rate": null,
+            "n_windows": 10
+          },
+          {
+            "model": "Holt-Winters",
+            "kind": "model",
+            "mean_rmse": 56.58183995792185,
+            "std_rmse": 32.12802884795959,
+            "mean_mae": 49.341483876542945,
+            "mean_mape": 42.19742156334334,
+            "mean_rank": 6.9,
+            "win_rate": 0.0,
+            "beat_baseline_rate": 0.0,
+            "n_windows": 10
+          },
+          {
+            "model": "Seasonal naive (annual)",
+            "kind": "baseline",
+            "mean_rmse": 39.45836972977546,
+            "std_rmse": 18.115146006698115,
+            "mean_mae": 33.02017810539175,
+            "mean_mape": 35.44609457497855,
+            "mean_rank": 5.833333333333333,
+            "win_rate": 0.1,
+            "beat_baseline_rate": null,
+            "n_windows": 6
+          }
+        ],
+        "manual_choice": {
+          "model": "SARIMA",
+          "reason": "near-tie: the lowest-error model is less than 5% better",
+          "set_on": "2026-12-29"
+        }
+      },
+      "failed": [
+        {
+          "window": 6,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 7,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 8,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        },
+        {
+          "window": 9,
+          "model": "Seasonal naive (annual)",
+          "error": "IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30"
+        }
+      ]
     }
   }
 }

@@ -1,6 +1,6 @@
 # AQI forecasting: evaluation summary
 
-Generated 2026-10-31T09:15:10+00:00. Models fitted on log1p(AQI), scored on the original scale (observed days only). Horizon 30 days. Multi-window: 5 non-overlapping 30-day test windows per city, stepping back 45 days from the end (expanding training window); window 0 is the final hold-out. LSTM metrics are the mean of seeds [42, 43, 44]. Data: live CPCB station readings via OpenAQ (src/live_data.py). Models (not baselines) use the 2015-2020 seasonal prior.
+Generated 2026-12-29T09:34:08+00:00. Models fitted on log1p(AQI), scored on the original scale (observed days only). Horizon 30 days. Multi-window: 10 non-overlapping 30-day test windows per city, stepping back 45 days from the end (expanding training window); window 0 is the final hold-out. The windows ending on 2025-11-30, 2025-12-30, 2026-01-29, 2026-02-28 are added so the comparison includes winter. LSTM metrics are the mean of seeds [42, 43, 44]. Data: live CPCB station readings via OpenAQ (src/live_data.py). Models (not baselines) use the 2015-2020 seasonal prior.
 
 ## Multi-window results (primary)
 
@@ -8,125 +8,149 @@ Best model = lowest mean RMSE across windows. Win = lowest RMSE of all candidate
 
 | City | Best model | Mean RMSE | Win rate | Beats baseline in | Most frequent window winner | Best baseline (mean RMSE) | Beats baseline |
 |---|---|---|---|---|---|---|---|
-| Ahmedabad | Holt-Winters | 20.71 | 20% | 60% | SARIMA | Naive (last value) (22.35) | yes |
-| Bengaluru | Holt-Winters | 22.67 | 0% | 40% | XGBoost | Naive (last value) (27.04) | yes |
-| Chennai | XGBoost | 19.46 | 0% | 20% | SARIMA | Naive (last value) (19.50) | yes |
-| Delhi | ARIMA | 51.12 | 40% | 60% | ARIMA | Seasonal naive (weekly) (59.61) | yes |
-| Hyderabad | Holt-Winters | 9.07 | 20% | 60% | SARIMA | Naive (last value) (10.28) | yes |
-| Lucknow | SARIMA | 25.19 | 20% | 40% | XGBoost | Naive (last value) (27.82) | yes |
+| Ahmedabad | XGBoost | 30.98 | 30% | 50% | Naive (last value) | Naive (last value) (34.63) | yes |
+| Bengaluru | ARIMA | 18.38 | 20% | 40% | Seasonal naive (annual) | Seasonal naive (weekly) (21.90) | yes |
+| Chennai | XGBoost | 29.54 | 20% | 60% | Prophet | Seasonal naive (weekly) (36.92) | yes |
+| Delhi | SARIMA | 58.57 | 30% | 70% | SARIMA | Seasonal naive (weekly) (86.39) | yes |
+| Hyderabad | ARIMA | 10.76 | 10% | 50% | Prophet | Naive (last value) (12.14) | yes |
+| Lucknow | Prophet | 33.82 | 30% | 70% | Prophet | Seasonal naive (weekly) (54.22) | yes |
 
-### Win rate (share of 5 windows where the model had the lowest RMSE)
+### Win rate (share of 10 windows where the model had the lowest RMSE)
 
 | Model | Ahmedabad | Bengaluru | Chennai | Delhi | Hyderabad | Lucknow |
 |---|---|---|---|---|---|---|
-| Naive (last value) | 20% | 20% | 20% | 20% | 0% | 20% |
-| Seasonal naive (weekly) | 0% | 20% | 0% | 0% | 0% | 0% |
-| Seasonal naive (annual) | 0% | 0% | 20% | 0% | 0% | 0% |
-| ARIMA | 0% | 20% | 20% | 40% | 0% | 0% |
-| SARIMA | 20% | 0% | 20% | 0% | 40% | 20% |
-| Holt-Winters | 20% | 0% | 20% | 20% | 20% | 0% |
-| LSTM | 20% | 0% | 0% | 20% | 0% | 0% |
-| XGBoost | 0% | 20% | 0% | 0% | 20% | 40% |
-| Prophet | 20% | 20% | 0% | 0% | 20% | 20% |
+| Naive (last value) | 40% | 20% | 20% | 0% | 10% | 10% |
+| Seasonal naive (weekly) | 0% | 0% | 0% | 10% | 0% | 0% |
+| Seasonal naive (annual) | 0% | 30% | 10% | 10% | 0% | 10% |
+| ARIMA | 20% | 20% | 0% | 20% | 10% | 0% |
+| SARIMA | 0% | 0% | 10% | 30% | 20% | 20% |
+| Holt-Winters | 0% | 0% | 10% | 10% | 0% | 0% |
+| LSTM | 0% | 0% | 0% | 0% | 10% | 0% |
+| XGBoost | 30% | 10% | 20% | 10% | 0% | 30% |
+| Prophet | 10% | 20% | 30% | 10% | 50% | 30% |
 
 ### Beat-baseline rate (share of windows beating that window's best baseline)
 
 | Model | Ahmedabad | Bengaluru | Chennai | Delhi | Hyderabad | Lucknow |
 |---|---|---|---|---|---|---|
-| ARIMA | 40% | 40% | 40% | 60% | 60% | 40% |
-| SARIMA | 40% | 40% | 20% | 60% | 60% | 40% |
-| Holt-Winters | 60% | 40% | 20% | 20% | 60% | 40% |
-| LSTM | 40% | 40% | 20% | 60% | 20% | 40% |
-| XGBoost | 40% | 40% | 20% | 0% | 40% | 60% |
-| Prophet | 60% | 20% | 0% | 20% | 20% | 60% |
+| ARIMA | 40% | 40% | 50% | 70% | 50% | 70% |
+| SARIMA | 40% | 40% | 30% | 70% | 50% | 70% |
+| Holt-Winters | 0% | 30% | 20% | 20% | 50% | 0% |
+| LSTM | 30% | 20% | 40% | 70% | 30% | 70% |
+| XGBoost | 50% | 20% | 60% | 40% | 30% | 50% |
+| Prophet | 50% | 40% | 30% | 50% | 70% | 70% |
 
 ### Mean RMSE across windows
 
 | Model | Ahmedabad | Bengaluru | Chennai | Delhi | Hyderabad | Lucknow |
 |---|---|---|---|---|---|---|
-| Naive (last value) | 22.35 | 27.04 | 19.50 | 63.13 | 10.28 | 27.82 |
-| Seasonal naive (weekly) | 27.58 | 27.16 | 21.04 | 59.61 | 15.51 | 32.68 |
-| Seasonal naive (annual) | 45.43 | 29.68 | 29.43 | 61.75 | 18.80 | 38.23 |
-| ARIMA | 21.96 | 23.84 | 20.03 | 51.12 | 11.02 | 25.22 |
-| SARIMA | 21.54 | 24.09 | 20.55 | 51.22 | 10.97 | 25.19 |
-| Holt-Winters | 20.71 | 22.67 | 21.62 | 57.21 | 9.07 | 27.05 |
-| LSTM | 24.22 | 25.15 | 19.52 | 53.87 | 15.23 | 26.87 |
-| XGBoost | 28.45 | 30.21 | 19.46 | 55.77 | 12.15 | 26.59 |
-| Prophet | 23.66 | 23.52 | 26.42 | 62.39 | 11.69 | 27.63 |
+| Naive (last value) | 34.63 | 22.56 | 39.45 | 86.84 | 12.14 | 56.00 |
+| Seasonal naive (weekly) | 38.93 | 21.90 | 36.92 | 86.39 | 13.82 | 54.22 |
+| Seasonal naive (annual) | 32.81 | 16.96 | 22.48 | 65.65 | 17.94 | 39.46 |
+| ARIMA | 31.39 | 18.38 | 31.28 | 58.70 | 10.76 | 36.19 |
+| SARIMA | 31.61 | 18.44 | 31.62 | 58.57 | 10.85 | 35.22 |
+| Holt-Winters | 41.43 | 21.51 | 39.92 | 87.95 | 12.18 | 56.58 |
+| LSTM | 33.07 | 19.53 | 31.47 | 61.48 | 11.77 | 38.00 |
+| XGBoost | 30.98 | 20.11 | 29.54 | 69.48 | 12.44 | 39.34 |
+| Prophet | 32.54 | 19.79 | 34.72 | 60.68 | 12.06 | 33.82 |
 
 ### Mean rank across windows (1 = best of all candidates)
 
 | Model | Ahmedabad | Bengaluru | Chennai | Delhi | Hyderabad | Lucknow |
 |---|---|---|---|---|---|---|
-| Naive (last value) | 4.0 | 4.4 | 4.0 | 4.4 | 3.8 | 4.8 |
-| Seasonal naive (weekly) | 6.0 | 4.8 | 5.2 | 5.4 | 7.0 | 7.6 |
-| Seasonal naive (annual) | 8.6 | 7.0 | 7.2 | 7.2 | 8.0 | 7.2 |
-| ARIMA | 4.2 | 4.0 | 3.8 | 2.8 | 3.0 | 4.0 |
-| SARIMA | 3.6 | 4.6 | 4.2 | 3.4 | 3.2 | 3.4 |
-| Holt-Winters | 3.0 | 3.8 | 5.0 | 5.4 | 3.2 | 4.2 |
-| LSTM | 5.4 | 5.4 | 4.6 | 4.6 | 6.8 | 5.2 |
-| XGBoost | 5.8 | 6.2 | 4.6 | 5.8 | 4.8 | 4.0 |
-| Prophet | 4.4 | 4.8 | 6.4 | 6.0 | 5.2 | 4.6 |
+| Naive (last value) | 3.4 | 5.3 | 5.3 | 6.1 | 4.1 | 6.5 |
+| Seasonal naive (weekly) | 6.3 | 5.8 | 5.8 | 6.6 | 5.6 | 6.7 |
+| Seasonal naive (annual) | 8.5 | 4.5 | 5.5 | 5.7 | 8.0 | 5.8 |
+| ARIMA | 3.5 | 4.0 | 3.9 | 2.9 | 4.8 | 3.3 |
+| SARIMA | 4.0 | 4.0 | 5.0 | 2.7 | 4.4 | 3.5 |
+| Holt-Winters | 6.6 | 4.9 | 4.8 | 6.2 | 4.1 | 6.9 |
+| LSTM | 4.6 | 5.0 | 4.8 | 3.8 | 5.4 | 3.9 |
+| XGBoost | 3.4 | 5.1 | 3.2 | 5.1 | 4.8 | 4.0 |
+| Prophet | 4.5 | 4.6 | 5.3 | 4.6 | 3.4 | 3.1 |
 
 ### Test windows
 
-| City | Window 0 | Window 1 | Window 2 | Window 3 | Window 4 |
-|---|---|---|---|---|---|
-| Ahmedabad | w0: 2026-09-30 to 2026-10-29 | w1: 2026-08-16 to 2026-09-14 | w2: 2026-07-02 to 2026-07-31 | w3: 2026-05-18 to 2026-06-16 | w4: 2026-04-03 to 2026-05-02 |
-| Bengaluru | w0: 2026-09-30 to 2026-10-29 | w1: 2026-08-16 to 2026-09-14 | w2: 2026-07-02 to 2026-07-31 | w3: 2026-05-18 to 2026-06-16 | w4: 2026-04-03 to 2026-05-02 |
-| Chennai | w0: 2026-09-30 to 2026-10-29 | w1: 2026-08-16 to 2026-09-14 | w2: 2026-07-02 to 2026-07-31 | w3: 2026-05-18 to 2026-06-16 | w4: 2026-04-03 to 2026-05-02 |
-| Delhi | w0: 2026-09-30 to 2026-10-29 | w1: 2026-08-16 to 2026-09-14 | w2: 2026-07-02 to 2026-07-31 | w3: 2026-05-18 to 2026-06-16 | w4: 2026-04-03 to 2026-05-02 |
-| Hyderabad | w0: 2026-09-30 to 2026-10-29 | w1: 2026-08-16 to 2026-09-14 | w2: 2026-07-02 to 2026-07-31 | w3: 2026-05-18 to 2026-06-16 | w4: 2026-04-03 to 2026-05-02 |
-| Lucknow | w0: 2026-09-30 to 2026-10-29 | w1: 2026-08-16 to 2026-09-14 | w2: 2026-07-02 to 2026-07-31 | w3: 2026-05-18 to 2026-06-16 | w4: 2026-04-03 to 2026-05-02 |
+| City | Window 0 | Window 1 | Window 2 | Window 3 | Window 4 | Window 5 | Window 6 | Window 7 | Window 8 | Window 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ahmedabad | w0: 2026-11-29 to 2026-12-28 | w1: 2026-10-15 to 2026-11-13 | w2: 2026-08-31 to 2026-09-29 | w3: 2026-07-17 to 2026-08-15 | w4: 2026-06-02 to 2026-07-01 | w5: 2026-04-18 to 2026-05-17 | w6: 2026-01-30 to 2026-02-28 | w7: 2025-12-31 to 2026-01-29 | w8: 2025-12-01 to 2025-12-30 | w9: 2025-11-01 to 2025-11-30 |
+| Bengaluru | w0: 2026-11-29 to 2026-12-28 | w1: 2026-10-15 to 2026-11-13 | w2: 2026-08-31 to 2026-09-29 | w3: 2026-07-17 to 2026-08-15 | w4: 2026-06-02 to 2026-07-01 | w5: 2026-04-18 to 2026-05-17 | w6: 2026-01-30 to 2026-02-28 | w7: 2025-12-31 to 2026-01-29 | w8: 2025-12-01 to 2025-12-30 | w9: 2025-11-01 to 2025-11-30 |
+| Chennai | w0: 2026-11-29 to 2026-12-28 | w1: 2026-10-15 to 2026-11-13 | w2: 2026-08-31 to 2026-09-29 | w3: 2026-07-17 to 2026-08-15 | w4: 2026-06-02 to 2026-07-01 | w5: 2026-04-18 to 2026-05-17 | w6: 2026-01-30 to 2026-02-28 | w7: 2025-12-31 to 2026-01-29 | w8: 2025-12-01 to 2025-12-30 | w9: 2025-11-01 to 2025-11-30 |
+| Delhi | w0: 2026-11-29 to 2026-12-28 | w1: 2026-10-15 to 2026-11-13 | w2: 2026-08-31 to 2026-09-29 | w3: 2026-07-17 to 2026-08-15 | w4: 2026-06-02 to 2026-07-01 | w5: 2026-04-18 to 2026-05-17 | w6: 2026-01-30 to 2026-02-28 | w7: 2025-12-31 to 2026-01-29 | w8: 2025-12-01 to 2025-12-30 | w9: 2025-11-01 to 2025-11-30 |
+| Hyderabad | w0: 2026-11-29 to 2026-12-28 | w1: 2026-10-15 to 2026-11-13 | w2: 2026-08-31 to 2026-09-29 | w3: 2026-07-17 to 2026-08-15 | w4: 2026-06-02 to 2026-07-01 | w5: 2026-04-18 to 2026-05-17 | w6: 2026-01-30 to 2026-02-28 | w7: 2025-12-31 to 2026-01-29 | w8: 2025-12-01 to 2025-12-30 | w9: 2025-11-01 to 2025-11-30 |
+| Lucknow | w0: 2026-11-29 to 2026-12-28 | w1: 2026-10-15 to 2026-11-13 | w2: 2026-08-31 to 2026-09-29 | w3: 2026-07-17 to 2026-08-15 | w4: 2026-06-02 to 2026-07-01 | w5: 2026-04-18 to 2026-05-17 | w6: 2026-01-30 to 2026-02-28 | w7: 2025-12-31 to 2026-01-29 | w8: 2025-12-01 to 2025-12-30 | w9: 2025-11-01 to 2025-11-30 |
 
 ## Final 30-day hold-out only (window 0, kept for comparison)
 
 | City | Window | Best model | RMSE | MAE | MAPE % | Best baseline (RMSE) | Beats baseline |
 |---|---|---|---|---|---|---|---|
-| Ahmedabad | 2026-09-30 to 2026-10-29 | SARIMA | 21.71 | 15.98 | 11.5 | Seasonal naive (weekly) (38.91) | yes |
-| Bengaluru | 2026-09-30 to 2026-10-29 | XGBoost | 24.30 | 21.09 | 27.3 | Naive (last value) (26.30) | yes |
-| Chennai | 2026-09-30 to 2026-10-29 | SARIMA | 20.76 | 16.85 | 22.5 | Seasonal naive (weekly) (22.47) | yes |
-| Delhi | 2026-09-30 to 2026-10-29 | ARIMA | 63.86 | 51.84 | 36.4 | Seasonal naive (annual) (70.99) | yes |
-| Hyderabad | 2026-09-30 to 2026-10-29 | SARIMA | 12.53 | 10.11 | 13.0 | Seasonal naive (annual) (16.35) | yes |
-| Lucknow | 2026-09-30 to 2026-10-29 | Prophet | 22.60 | 19.40 | 26.0 | Naive (last value) (24.27) | yes |
+| Ahmedabad | 2026-11-29 to 2026-12-28 | XGBoost | 17.89 | 13.61 | 10.1 | Naive (last value) (14.29) | **no** |
+| Bengaluru | 2026-11-29 to 2026-12-28 | Prophet | 16.73 | 14.72 | 15.0 | Seasonal naive (annual) (15.04) | **no** |
+| Chennai | 2026-11-29 to 2026-12-28 | Prophet | 31.37 | 27.96 | 33.1 | Seasonal naive (annual) (40.67) | yes |
+| Delhi | 2026-11-29 to 2026-12-28 | SARIMA | 58.96 | 46.54 | 21.1 | Naive (last value) (61.95) | yes |
+| Hyderabad | 2026-11-29 to 2026-12-28 | Prophet | 7.96 | 6.22 | 8.4 | Naive (last value) (8.62) | yes |
+| Lucknow | 2026-11-29 to 2026-12-28 | SARIMA | 46.17 | 37.52 | 26.6 | Naive (last value) (48.66) | yes |
 
 ### RMSE on the final hold-out
 
 | Model | Ahmedabad | Bengaluru | Chennai | Delhi | Hyderabad | Lucknow |
 |---|---|---|---|---|---|---|
-| Naive (last value) | 43.81 | 26.30 | 24.79 | 129.50 | 18.44 | 24.27 |
-| Seasonal naive (weekly) | 38.91 | 35.10 | 22.47 | 93.96 | 27.31 | 39.11 |
-| Seasonal naive (annual) | 76.65 | 37.07 | 56.00 | 70.99 | 16.35 | 70.84 |
-| ARIMA | 24.18 | 28.28 | 21.30 | 63.86 | 12.88 | 26.10 |
-| SARIMA | 21.71 | 28.40 | 20.76 | 64.17 | 12.53 | 25.74 |
-| Holt-Winters | 22.49 | 24.66 | 28.35 | 94.85 | 15.46 | 23.00 |
-| LSTM | 22.09 | 29.27 | 23.16 | 64.85 | 15.80 | 25.46 |
-| XGBoost | 32.02 | 24.30 | 22.77 | 75.22 | 14.59 | 37.28 |
-| Prophet | 32.34 | 26.72 | 39.12 | 103.72 | 23.35 | 22.60 |
+| Naive (last value) | 14.29 | 31.11 | 46.47 | 61.95 | 8.62 | 48.66 |
+| Seasonal naive (weekly) | 19.92 | 35.57 | 58.47 | 73.72 | 10.98 | 71.68 |
+| Seasonal naive (annual) | 32.13 | 15.04 | 40.67 | 100.05 | 27.98 | 63.45 |
+| ARIMA | 18.81 | 19.39 | 36.98 | 59.04 | 11.20 | 46.52 |
+| SARIMA | 18.99 | 18.92 | 39.09 | 58.96 | 12.87 | 46.17 |
+| Holt-Winters | 21.46 | 24.90 | 42.27 | 65.70 | 8.17 | 50.39 |
+| LSTM | 17.95 | 18.23 | 37.36 | 59.96 | 12.53 | 47.62 |
+| XGBoost | 17.89 | 18.66 | 36.82 | 71.49 | 8.93 | 51.28 |
+| Prophet | 21.20 | 16.73 | 31.37 | 71.11 | 7.96 | 59.19 |
 
 ### LSTM seed spread (std of RMSE across seeds, mean over windows)
 
 | City | Mean seed std of RMSE |
 |---|---|
-| Ahmedabad | 0.98 |
-| Bengaluru | 0.38 |
-| Chennai | 1.35 |
-| Delhi | 0.84 |
-| Hyderabad | 0.87 |
-| Lucknow | 0.46 |
+| Ahmedabad | 0.60 |
+| Bengaluru | 0.35 |
+| Chennai | 1.20 |
+| Delhi | 1.76 |
+| Hyderabad | 0.76 |
+| Lucknow | 0.97 |
 
 ## Stationarity (final training series)
 
 | City | Span | Days | Interpolated | ADF p | KPSS p | ADF d | ACF@~7 | ACF@~365 (peak lag) | STL strength m=7 / 365 |
 |---|---|---|---|---|---|---|---|---|---|
-| Delhi | 2025-02-20 to 2026-10-29 | 617 | 45 | 0.4460 | 0.044 | 1 | 0.85 | nan (-) | 0.06 / nan |
-| Bengaluru | 2025-02-20 to 2026-10-29 | 617 | 46 | 0.0231 | 0.038 | 0 | 0.74 | nan (-) | 0.03 / nan |
-| Chennai | 2025-02-20 to 2026-10-29 | 617 | 45 | 0.0265 | 0.100 | 0 | 0.61 | nan (-) | 0.12 / nan |
-| Hyderabad | 2025-02-20 to 2026-10-29 | 617 | 45 | 0.1367 | 0.010 | 1 | 0.81 | nan (-) | 0.10 / nan |
-| Lucknow | 2025-02-20 to 2026-10-29 | 617 | 44 | 0.2135 | 0.080 | 1 | 0.70 | nan (-) | 0.00 / nan |
-| Ahmedabad | 2025-02-20 to 2026-10-29 | 617 | 44 | 0.0155 | 0.075 | 0 | 0.64 | nan (-) | 0.03 / nan |
+| Delhi | 2025-02-20 to 2026-12-28 | 677 | 55 | 0.2703 | 0.100 | 1 | 0.87 | nan (-) | 0.04 / nan |
+| Bengaluru | 2025-02-20 to 2026-12-28 | 677 | 55 | 0.2779 | 0.084 | 1 | 0.77 | nan (-) | 0.06 / nan |
+| Chennai | 2025-02-20 to 2026-12-28 | 677 | 62 | 0.0124 | 0.074 | 0 | 0.66 | nan (-) | 0.00 / nan |
+| Hyderabad | 2025-02-20 to 2026-12-28 | 677 | 54 | 0.0435 | 0.010 | 0 | 0.82 | nan (-) | 0.00 / nan |
+| Lucknow | 2025-02-20 to 2026-12-28 | 677 | 52 | 0.3808 | 0.100 | 1 | 0.81 | nan (-) | 0.00 / nan |
+| Ahmedabad | 2025-02-20 to 2026-12-28 | 677 | 54 | 0.0210 | 0.100 | 0 | 0.78 | nan (-) | 0.08 / nan |
 
 ## Issues log
 
-- Chennai: never beat the baseline in any window: Prophet
-- Delhi: never beat the baseline in any window: XGBoost
+- **Ahmedabad / window 6 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30`
+- **Ahmedabad / window 7 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Ahmedabad / window 8 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Ahmedabad / window 9 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Bengaluru / window 6 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30`
+- **Bengaluru / window 7 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Bengaluru / window 8 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Bengaluru / window 9 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Chennai / window 6 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30`
+- **Chennai / window 7 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Chennai / window 8 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Chennai / window 9 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Delhi / window 6 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30`
+- **Delhi / window 7 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Delhi / window 8 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Delhi / window 9 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Hyderabad / window 6 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30`
+- **Hyderabad / window 7 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Hyderabad / window 8 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Hyderabad / window 9 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Lucknow / window 6 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 9 but size of corresponding boolean axis is 30`
+- **Lucknow / window 7 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Lucknow / window 8 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- **Lucknow / window 9 / Seasonal naive (annual)** failed: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 0 but size of corresponding boolean axis is 30`
+- Ahmedabad: never beat the baseline in any window: Holt-Winters
+- Lucknow: never beat the baseline in any window: Holt-Winters

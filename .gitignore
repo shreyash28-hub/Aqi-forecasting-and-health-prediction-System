@@ -24,6 +24,7 @@ data/cache/
 # (data/openaq/stations.json is tracked: the daily refresh needs the station list)
 data/openaq/raw/
 data/openaq/recent/
+data/openaq/archive/
 
 # Personal prep notes, kept on this computer only (never pushed)
 docs/interview/

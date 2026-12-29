@@ -32,17 +32,81 @@ class FakeApi:
 def test_fetch_recent_writes_one_file_per_sensor(tmp_path):
     stations = {"Delhi": [{"id": 5, "name": "A", "sensors": {"pm25": {"id": 11, "hours": 1},
                                                               "pm10": {"id": 12, "hours": 1},
-                                                              "benzene": {"id": 13, "hours": 1}}}]}
+                                                              "benzene": {"id": 13, "hours": 1}}},
+                          {"id": 6, "name": "B", "closed": True, "sensors": {"pm25": {"id": 14}}}]}
+    stale = tmp_path / "recent" / "Delhi" / "9_pm25"
+    stale.mkdir(parents=True)
+    (stale / "recent.csv").write_text("datetime_utc,value,units\n")
     sp = tmp_path / "stations.json"
     sp.write_text(json.dumps(stations))
     api = FakeApi()
     n = openaq.fetch_recent(days=3, out_dir=tmp_path / "recent", stations_path=sp, api=api)
     assert n == 2 and len(api.calls) == 2                      # benzene is not a kept parameter
+    assert not stale.exists()                                  # a file this run did not renew is dropped
     df = pd.read_csv(tmp_path / "recent" / "Delhi" / "5_pm25" / "recent.csv")
     assert list(df.columns) == ["datetime_utc", "value", "units"] and len(df) == 5
     assert (tmp_path / "recent" / "Delhi" / "5_pm10" / "recent.csv").read_text().count("\n") == 1   # header only
     # an empty sensor must not break the daily build
     assert live_data.load_station_hourly(tmp_path / "recent" / "Delhi" / "5_pm10").empty
+
+
+def test_a_failed_download_keeps_the_previous_readings(tmp_path):
+    class Down:
+        def get(self, path, **params):
+            raise openaq.OpenAQError("down")
+
+    old = tmp_path / "recent" / "Delhi" / "5_pm25"
+    old.mkdir(parents=True)
+    (old / "recent.csv").write_text("datetime_utc,value,units\n")
+    sp = tmp_path / "stations.json"
+    sp.write_text(json.dumps({"Delhi": [{"id": 5, "name": "A", "sensors": {"pm25": {"id": 11}}}]}))
+    assert openaq.fetch_recent(days=3, out_dir=tmp_path / "recent", stations_path=sp, api=Down()) == 0
+    assert (old / "recent.csv").exists()
+
+
+def test_readings_are_saved_city_by_city_smallest_first(tmp_path, monkeypatch):
+    """A round takes 11 minutes, so each city's figure is saved as soon as it is in; one city's
+    download must not drop another's files."""
+    sp = tmp_path / "stations.json"
+    st = lambda i: {"id": i, "name": str(i), "sensors": {"pm25": {"id": i}}}  # noqa: E731
+    sp.write_text(json.dumps({"Big": [st(1), st(2)], "Small": [st(3)]}))
+    monkeypatch.setattr(openaq, "STATIONS_PATH", sp)
+    monkeypatch.setattr(openaq, "load_key", lambda: "key")
+    monkeypatch.setattr(openaq, "Client", lambda *a, **k: FakeApi())
+    monkeypatch.setattr(nowcast, "RECENT_DIR", tmp_path / "recent")
+    monkeypatch.setattr(nowcast, "load_signals", lambda: {})
+    real, saves = openaq.fetch_recent, []
+    monkeypatch.setattr(openaq, "fetch_recent",
+                        lambda **k: real(out_dir=tmp_path / "recent", stations_path=sp, **k))
+    monkeypatch.setattr(nowcast, "current_signals", lambda cities, raw: {cities[0]: {"date": "x"}})
+    monkeypatch.setattr(nowcast, "save_signals", lambda s: saves.append(list(s)))
+    nowcast.refresh_signals()
+    assert saves == [["Small"], ["Small", "Big"]]
+    assert len(list((tmp_path / "recent").glob("*/*/recent.csv"))) == 3
+
+
+def test_stations_are_picked_by_the_city_in_their_name():
+    assert openaq.in_city("Sirifort, Delhi - CPCB", "Delhi")
+    assert openaq.in_city("IHBAS, Dilshad Garden,New Delhi - CPCB", "Delhi")
+    assert openaq.in_city("SAC ISRO Bopal, Ahmedabad - IITM", "Ahmedabad")
+    assert not openaq.in_city("Sector - 62, Noida, UP - IMD", "Delhi")
+    assert not openaq.in_city("GIFT City, Gandhinagar - IITM", "Ahmedabad")
+
+
+def test_station_list_leaves_out_other_providers_and_marks_closed_ones():
+    def loc(i, name, last, provider="CPCB"):
+        return {"id": i, "name": name, "provider": {"name": provider}, "datetimeLast": {"utc": last},
+                "sensors": [{"id": i * 10, "parameter": {"name": "pm25"}}, {"id": i * 10 + 1, "parameter": {"name": "humidity"}}]}
+
+    class Api:
+        def get(self, path, **params):
+            return {"results": [loc(1, "A, Delhi - DPCC", "2099-01-01T00:00:00Z"), loc(2, "B, Delhi - DPCC", "2025-06-01T00:00:00Z"),
+                                loc(3, "C, Delhi - DPCC", "2018-01-01T00:00:00Z"), loc(4, "D, Delhi - DPCC", "2099-01-01T00:00:00Z", "AirGradient"),
+                                loc(5, "E, Noida - UPPCB", "2099-01-01T00:00:00Z")]}
+
+    got = openaq.list_stations(Api())["Delhi"]
+    assert [(s["id"], s["closed"]) for s in got] == [(1, False), (2, True)]
+    assert got[0]["sensors"] == {"pm25": {"id": 10}}
 
 
 # ------------------------------------------------------------------ merge into the daily file
@@ -71,6 +135,16 @@ def test_merge_recent_keeps_old_values_and_replaces_with_new(tmp_path):
     # the first day of the window has no 24 h history, so it is not merged
     assert pd.Timestamp("2025-03-01") not in merged.index or np.isnan(merged.loc["2025-03-01", "AQI"])
     assert pd.read_csv(out).shape[0] == len(merged)
+
+
+def test_refresh_never_mixes_with_the_four_station_history():
+    key = pd.MultiIndex.from_product([["X"], pd.date_range("2026-01-01", periods=3)], names=["City", "Date"])
+    history = pd.DataFrame({"AQI": [200.0, 210.0, 220.0], "stations": 40.0}, index=key)
+    four = pd.DataFrame({"AQI": [300.0, 310.0, 320.0], "stations": 4.0}, index=key)
+    every = pd.DataFrame({"AQI": [201.0, 211.0, 221.0], "stations": 38.0}, index=key)
+    assert live_data._usable_history(four, history) is history
+    assert live_data._usable_history(every, history) is every
+    assert live_data._usable_history(every.iloc[:0], history).empty      # nothing in common
 
 
 # ------------------------------------------------------------------ bundle

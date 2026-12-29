@@ -66,6 +66,38 @@ def test_city_daily_needs_16_hours_and_uses_no2_for_the_aqi(raw):
     assert daily.loc[["2025-03-02", "2025-03-03"], "AQI"].between(212, 228).all()
 
 
+def test_station_aqi_averages_hourly_indices_and_caps_them():
+    from src.aqi import station_aqi
+    idx = pd.date_range("2025-01-01", periods=24, freq="h")
+    pm = np.r_[np.full(12, 30.0), np.full(12, 5000.0)]                     # index 50, and far above 500
+    df = pd.DataFrame({"PM2.5": pm, "PM10": 50.0, "NO2": 40.0}, index=idx)
+    out = station_aqi(df)
+    assert out.iloc[-1] == pytest.approx((50 + 500) / 2)
+    assert out[:15].isna().all()                                           # needs 16 of 24 hours
+    assert station_aqi(df[["PM2.5", "PM10"]]).isna().all()                 # and three pollutants
+
+
+def test_city_aqi_is_the_mean_of_station_aqis(raw):
+    hours = 24 * 4
+    rng = np.random.default_rng(0)
+    for st, level in (("1", 30), ("2", 100)):                              # sub-index 50 and 233
+        write_sensor(raw, "X", st, "pm25", level + rng.normal(0, .1, hours))
+        write_sensor(raw, "X", st, "pm10", level + 20 + rng.normal(0, .1, hours))
+        write_sensor(raw, "X", st, "no2", 10 + rng.normal(0, .1, hours))
+    aqi, conc, counts = live_data.city_hourly_aqi("X")
+    assert counts["PM2.5"].max() == 2
+    assert aqi.iloc[-1] == pytest.approx((50 + 233.3) / 2, abs=2)          # not the index of the mean, 65 -> 117
+
+
+def test_hours_with_few_of_the_usual_stations_are_left_empty():
+    idx = pd.date_range("2025-01-01", periods=48, freq="h")
+    per = pd.DataFrame({str(i): np.full(48, 100.0) for i in range(6)}, index=idx)
+    per.iloc[30:, 1:] = np.nan                                             # one of six still reports
+    per.iloc[24:30, 2:] = np.nan                                           # two of six: enough
+    mean = live_data._city_mean(per)
+    assert mean[:30].notna().all() and mean[30:].isna().all()
+
+
 def test_historic_profile_is_centred_and_follows_the_season():
     from src.preprocessing import historic_profile, profile_at
     idx = pd.date_range("2015-01-01", "2019-12-31", freq="D")

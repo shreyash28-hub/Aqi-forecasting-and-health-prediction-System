@@ -1,5 +1,9 @@
 """Download recent hourly CPCB station data from OpenAQ (Feb 2025 to today) for the six cities.
 
+Superseded on 2026-12-29 by ``scripts/download_openaq_archive.py`` (every station, no request
+limit), whose files ``src/live_data.py`` reads. This one keeps its own station list in
+``data/openaq/raw/stations.json``.
+
 Step 1 of the live-data fix: the 2015-2020 Kaggle data ends on 1 July 2020, while
 OpenAQ carries the same CPCB stations live, re-registered on 18 Feb 2025. For each city
 it picks the best-covered CPCB stations (``reports/openaq_sensors.json``, from
@@ -10,7 +14,7 @@ AQI uses 8-hour maxima for CO and O3 (see ``src/aqi.py``).
 Resumable: months saved after they ended are skipped, so the script can simply be
 re-run after an interruption, or later to fetch the newest data (the current month,
 and a month that was saved while still running, are fetched again). Needs
-``OPENAQ_API_KEY`` in ``.env``. ``--keep-stations`` reuses ``data/openaq/stations.json``
+``OPENAQ_API_KEY`` in ``.env``. ``--keep-stations`` reuses ``data/openaq/raw/stations.json``
 so a refresh doesn't switch stations.
 
 Usage::
@@ -93,7 +97,7 @@ def main() -> None:
 
     api = Client(load_key())
     today = datetime.now(timezone.utc).date()
-    saved = RAW.parent / "stations.json"
+    saved = RAW / "stations.json"
     if args.keep_stations and saved.exists():
         stations = json.loads(saved.read_text(encoding="utf-8"))
     else:

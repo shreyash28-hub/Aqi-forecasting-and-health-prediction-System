@@ -2,7 +2,7 @@
 
 Steps:
 1. ``src.openaq.fetch_recent``: the last 30 days of hourly readings from the stations in
-   ``data/openaq/stations.json`` (~144 requests, a few minutes). Needs only OPENAQ_API_KEY,
+   ``data/openaq/stations.json`` (~540 requests, about 10 minutes). Needs only OPENAQ_API_KEY,
    not the full history, so it also runs on a fresh checkout or a server.
 2. ``src.live_data --recent``: merge the complete days into ``data/processed/live_city_day.csv``.
 3. Optional (``--evaluate``): rerun the live model comparison per target, which may change

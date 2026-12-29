@@ -75,8 +75,51 @@ def hourly_aqi(hourly: pd.DataFrame, exclude: tuple[str, ...] = ()) -> pd.Series
     return compute_aqi(agg, exclude)
 
 
+def station_aqi(hourly: pd.DataFrame) -> pd.Series:
+    """One station's hourly AQI the way CPCB's published figures work out (2025-2026).
+
+    Every hourly reading is turned into a sub-index first, capped at 500, and the sub-indices are
+    then averaged: over 24 hours for PM2.5, PM10, NO2 and SO2, over 8 hours for CO and O3. The AQI
+    is the largest. The textbook order (average the concentration, then look up its index) reads
+    10-30 points higher in polluted weeks, because the index scale flattens above 300. Checked
+    against CPCB's own station values: median difference 1.5 points instead of 4.6
+    (``reports/live_aqi_vs_cpcb.md``). ``hourly_aqi`` above stays as it is: it reproduces the
+    2015-2020 dataset.
+
+    ``hourly`` has hourly rows and any of the pollutant columns; at least 16 of 24 hours (6 of 8),
+    three pollutants, and PM2.5 or PM10 are needed, as in CPCB's rules."""
+    si = {}
+    for p in ("PM2.5", "PM10", "NO2", "SO2", "CO", "O3"):
+        if p in hourly:
+            window, need = (8, 6) if p in ROLLING_MAX_8H else (24, 16)
+            si[p] = sub_index(hourly[p], p).clip(upper=500).rolling(window, min_periods=need).mean()
+    si = pd.DataFrame(si, index=hourly.index)
+    has_pm = si[[p for p in PM if p in si]].notna().any(axis=1)
+    return si.max(axis=1).where(has_pm & (si.notna().sum(axis=1) >= 3)).rename("AQI")
+
+
+# How much hourly readings vary around a city's daily mean, over the day and between stations
+# (standard deviation of the log). 0.4-0.5 fits all the cities measured (Delhi, Hyderabad, Bengaluru, Chennai).
+HOURLY_SPREAD = 0.45
+
+
+def city_sub_index(conc: pd.Series, pollutant: str) -> pd.Series:
+    """The city sub-index a daily mean concentration usually goes with, under CPCB's averaging.
+
+    CPCB averages the index of each hourly reading (``station_aqi``), and the index flattens at
+    high concentrations, so a day with a mean of 145 ug/m3 of PM2.5 comes out near 300, not at the
+    319 of the breakpoint table. This averages the table over the usual spread of hourly readings.
+    On measured Delhi days above 80 ug/m3 the table reads 23 points too high; this, about 0."""
+    z, w = np.polynomial.hermite_e.hermegauss(21)
+    x = conc.to_numpy(dtype=float)
+    out = sum(wi * np.minimum(sub_index(pd.Series(x * np.exp(HOURLY_SPREAD * zi - HOURLY_SPREAD ** 2 / 2)),
+                                        pollutant).to_numpy(), 500) for zi, wi in zip(z, w / w.sum()))
+    return pd.Series(out, index=conc.index, name=f"{pollutant}_SI")
+
+
 def floor_to_pollutants(forecast: pd.DataFrame, skip: tuple[str, ...] = ()) -> tuple[pd.DataFrame, int]:
-    """Raise each day's forecast AQI to at least the sub-index its PM2.5 and NO2 forecasts imply.
+    """Raise each day's forecast AQI to at least the sub-index its PM2.5 and NO2 forecasts imply
+    (``city_sub_index``).
 
     AQI is the largest pollutant sub-index, so it can never be below them. The AQI, PM2.5 and
     NO2 forecasts come from separate models, though, and can disagree: in the winter test
@@ -94,7 +137,7 @@ def floor_to_pollutants(forecast: pd.DataFrame, skip: tuple[str, ...] = ()) -> t
     floor = pd.Series(np.nan, index=forecast.index)
     for col, pollutant in (("pm25", "PM2.5"), ("no2", "NO2")):
         if col in forecast and col not in skip:
-            floor = np.fmax(floor, sub_index(forecast[col].astype(float), pollutant))
+            floor = np.fmax(floor, city_sub_index(forecast[col].astype(float), pollutant))
     raised = floor > forecast["aqi"]
     out = forecast.copy()
     out.loc[raised, "aqi"] = floor[raised]
