@@ -7,7 +7,7 @@ export function SiteFooter() {
   const cols = [
     { title: "Product", links: [["/dashboard", "Dashboard"], ["/risk", "My risk"], ["/history", "History"], ["/hospitals", "Hospitals"], ["/models", "Models"]] },
     { title: "Learn", links: [["/#how", "How it works"], ["/#data", "Data and methodology"], ["/#faq", "FAQ"]] },
-    { title: "Account", links: [["/sign-in", "Sign in"], ["/sign-in?mode=sign-up", "Create account"]] },
+    { title: "Account", links: [["/sign-in", "Sign in"], ["/sign-in?mode=sign-up", "Create account"], ["/privacy", "Privacy policy"]] },
   ];
   return (
     <footer className="border-t py-12">
@@ -39,7 +39,7 @@ export function SiteFooter() {
 export function AppFooter() {
   return (
     <footer className="shell flex justify-between gap-5 py-8 text-[12.5px] text-faint">
-      <span>Airware · Forecasts from CPCB monitoring data</span>
+      <span>Airware · Forecasts from CPCB monitoring data · <Link href="/privacy" className="hover:text-foreground hover:underline">Privacy</Link></span>
       <span>{DISCLAIMER}</span>
     </footer>
   );

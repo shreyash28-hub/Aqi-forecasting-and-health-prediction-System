@@ -53,3 +53,6 @@ export const PRECAUTIONS: Record<RiskLevel, Precaution[]> = {
     { title: "Seek medical help early", detail: "Contact a hospital if symptoms appear.", icon: "phone" },
   ],
 };
+
+/** Public address for privacy questions, shown on /privacy. */
+export const CONTACT_EMAIL = "shreyashsingh2808@gmail.com";

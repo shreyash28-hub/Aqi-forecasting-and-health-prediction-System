@@ -367,7 +367,7 @@ function DataSection() {
 
 function PrivacyFaq({ range }: { range: string }) {
   const checks = [
-    ["Only you can see your data", "Your profile and history are protected so no one else can read them."],
+    ["Private from other users", "Other users can't see your profile or history."],
     ["No account needed to browse", "Forecasts and city comparisons are free and public."],
     ["Delete anytime", "Remove single estimates, or your whole account with everything in it."],
   ];

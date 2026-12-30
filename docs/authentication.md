@@ -22,7 +22,8 @@ Without it, "Delete my account" shows an error and deletes nothing.
    - Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
      (Supabase shows the exact address in the next step).
 4. Supabase > **Authentication** > **Sign In / Providers** > **Google**: turn it on, paste the client ID and secret, save.
-5. Back in Google, **Audience** > **Publish app**. While it is in testing, only the test users you list can sign in.
+5. Back in Google, **Branding**: leave the logo empty (adding one can trigger a review); home page = the site address; privacy policy = `https://<your-site>/privacy`; authorised domains = the site and `<project-ref>.supabase.co`.
+6. **Audience** > **Publish app**. While it is in testing, only the test users you list can sign in.
 
 The "Continue with Google" button appears on the site by itself once step 4 is saved.
 

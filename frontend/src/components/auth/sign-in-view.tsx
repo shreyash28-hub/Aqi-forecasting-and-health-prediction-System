@@ -166,6 +166,8 @@ export function SignInView() {
       <p className="mt-6 text-center text-[13px] text-faint">
         {mode === "forgot" ? (
           <button type="button" onClick={() => show("sign-in")} className={linkClass}>Back to sign in</button>
+        ) : mode === "sign-up" ? (
+          <>We store your profile only to make your estimates. <Link href="/privacy" className={linkClass}>Privacy policy</Link></>
         ) : (
           <>Forecasts are free without an account. <Link href="/dashboard" className={linkClass}>Open the dashboard</Link></>
         )}
