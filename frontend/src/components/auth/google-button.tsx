@@ -6,7 +6,7 @@ import { authMessage, googleEnabled } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 
 /** "Continue with Google" and a divider; nothing while Google sign-in is off in Supabase. */
-export function GoogleButton({ next, onError }: { next: string; onError: (message: string) => void }) {
+export function GoogleButton({ next, note, onError }: { next: string; note?: string; onError: (message: string) => void }) {
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -38,6 +38,7 @@ export function GoogleButton({ next, onError }: { next: string; onError: (messag
         </svg>
         Continue with Google
       </SecondaryButton>
+      {note && <p className="mt-2 text-center text-[13px] text-muted-foreground">{note}</p>}
       <div className="mt-6 flex items-center gap-3 text-[13px] text-faint" aria-hidden>
         <span className="h-px flex-1 bg-border" />or use your email<span className="h-px flex-1 bg-border" />
       </div>

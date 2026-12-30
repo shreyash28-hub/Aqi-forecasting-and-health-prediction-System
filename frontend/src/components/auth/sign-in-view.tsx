@@ -144,7 +144,10 @@ export function SignInView() {
         </p>
       ) : (
         <>
-          {mode !== "forgot" && <GoogleButton next={next} onError={setError} />}
+          {mode !== "forgot" && (
+            <GoogleButton next={next} onError={setError}
+              note={mode === "sign-in" ? "New to Airware? This also creates your account." : undefined} />
+          )}
           <form onSubmit={submit} noValidate className="mt-6 flex flex-col gap-4">
             <Field label="Email" htmlFor="email">
               <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
