@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Brand } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
-import { HeaderAccount, HeaderMenu } from "./header-menu";
+import { UserMenu } from "./user-menu";
 
 const LINKS = [
   { href: "#how", label: "How it works" },
@@ -14,22 +14,21 @@ const LINKS = [
 export function LandingHeader() {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
-      <div className="shell flex h-[62px] items-center gap-3 lg:gap-9">
+      <div className="shell flex h-[62px] items-center gap-9">
         <Brand />
-        <nav aria-label="Sections" className="hidden gap-6 lg:flex">
+        <nav aria-label="Sections" className="flex gap-6">
           {LINKS.map((l) => (
             <a key={l.href} href={l.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               {l.label}
             </a>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2 sm:gap-2.5">
-          <div className="max-sm:hidden"><ThemeToggle /></div>
-          <HeaderAccount />
-          <Link href="/dashboard" className="hidden h-9 items-center rounded-[7px] bg-brand px-4 text-sm font-medium text-on-brand hover:brightness-110 sm:flex">
+        <div className="ml-auto flex items-center gap-2.5">
+          <ThemeToggle />
+          <UserMenu />
+          <Link href="/dashboard" className="flex h-9 items-center rounded-[7px] bg-brand px-4 text-sm font-medium text-on-brand hover:brightness-110">
             Open dashboard
           </Link>
-          <HeaderMenu links={[{ href: "/dashboard", label: "Open dashboard", phoneOnly: true }, ...LINKS]} />
         </div>
       </div>
     </header>
