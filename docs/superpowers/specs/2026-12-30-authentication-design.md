@@ -30,7 +30,7 @@ team, a forgotten password meant a lost account, and an account could not be del
 
 ## Build steps
 
-1. `supabase/migrations/0002_delete_account.sql`, `SupabaseClient.delete_account`,
+1. `supabase/migrations/20261230141223_delete_account.sql`, `SupabaseClient.delete_account`,
    `DELETE /api/me/account`; tests: only the caller's data goes, the token stops working at once,
    sign-in is required, a missing function gives a clear 503.
 2. `lib/auth-redirect.ts` (what an email link brought back), `lib/auth.ts` (error wording, rules,

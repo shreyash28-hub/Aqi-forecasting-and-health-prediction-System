@@ -9,7 +9,7 @@ straight into Supabase: none belongs in the repository, on Render or on Vercel.
 
 For a new Supabase project:
 
-Supabase > **SQL Editor** > New query: paste `supabase/migrations/0002_delete_account.sql` and **Run**.
+Supabase > **SQL Editor** > New query: paste `supabase/migrations/20261230141223_delete_account.sql` and **Run**.
 Without it, "Delete my account" shows an error and deletes nothing.
 
 ## 2. Google sign-in

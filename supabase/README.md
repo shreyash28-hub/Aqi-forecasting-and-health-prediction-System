@@ -17,7 +17,7 @@ The database and sign-in for the website. The schema lives in
 3. Check **Table Editor**: you should see `profiles`, `saved_forecasts`, `risk_predictions`,
    `aqi_forecasts_cache` and `model_leaderboard`, each marked **RLS enabled**.
 
-4. Do the same with `supabase/migrations/0002_delete_account.sql` (lets users delete their own account).
+4. Do the same with `supabase/migrations/20261230141223_delete_account.sql` (lets users delete their own account).
 
 The scripts are safe to run again if something fails halfway.
 

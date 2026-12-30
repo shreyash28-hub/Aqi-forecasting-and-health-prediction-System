@@ -55,7 +55,7 @@ class FakeSupabase:
         if uid is None:
             return httpx.Response(401, json={"message": "JWT expired"})
 
-        if path == "/rest/v1/rpc/delete_my_account":                         # 0002_delete_account.sql
+        if path == "/rest/v1/rpc/delete_my_account":                         # 20261230141223_delete_account.sql
             if not self.has_delete_function:
                 return httpx.Response(404, json={"code": "PGRST202", "message": "Could not find the function"})
             self.deleted_users.add(uid)
@@ -256,7 +256,7 @@ def test_delete_account_without_the_database_function(client):
     save_profile(client)
     FAKE.has_delete_function = False
     r = client.delete("/api/me/account", headers=auth())
-    assert r.status_code == 503 and "0002_delete_account.sql" in r.json()["detail"]
+    assert r.status_code == 503 and "20261230141223_delete_account.sql" in r.json()["detail"]
     assert client.get("/api/me/profile", headers=auth()).status_code == 200   # nothing was deleted
 
 

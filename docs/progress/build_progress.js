@@ -260,6 +260,7 @@ const IMPROVEMENTS = [
 
 const CHANGE_LOG = [
   // newest first: [date, summary]
+  ["30 Dec 2026", "Database scripts renamed to match Supabase's own history, so its GitHub check passes and does not hold back API releases."],
   ["30 Dec 2026", "Google sign-in is live and tested with a real account; the sign-in tab now says that it also creates an account."],
   ["30 Dec 2026", "Privacy policy page written: what is stored and why, who can see it, location use, and how to delete everything. Linked from the footers and the sign-up form."],
   ["30 Dec 2026", "Phone and tablet header: below 1024 px the page links move into a menu button, and the footer stacks. No sideways scrolling at 360, 375 and 768 px on the public pages; 1280 to 1920 px unchanged."],
