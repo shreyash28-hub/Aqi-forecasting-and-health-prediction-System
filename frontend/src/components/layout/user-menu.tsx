@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { History, LogOut, UserRound } from "lucide-react";
+import { History, LogOut, Settings, UserRound } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -32,6 +32,7 @@ export function UserMenu() {
       <DropdownMenuContent align="end" className="min-w-52">
         <DropdownMenuItem onClick={() => router.push("/profile")}><UserRound className="size-4" aria-hidden />Your profile</DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push("/history")}><History className="size-4" aria-hidden />History</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push("/account")}><Settings className="size-4" aria-hidden />Account</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={async () => { await signOut(); router.push("/"); }}><LogOut className="size-4" aria-hidden />Sign out</DropdownMenuItem>
       </DropdownMenuContent>

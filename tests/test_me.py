@@ -33,6 +33,8 @@ class FakeSupabase:
         self.tables = {"profiles": [], "saved_forecasts": [], "risk_predictions": []}
         self.fail_risk_insert = False
         self.auth_calls = 0
+        self.deleted_users = set()
+        self.has_delete_function = True
 
     @staticmethod
     def _rls_denied():
@@ -42,6 +44,8 @@ class FakeSupabase:
         auth = request.headers.get("Authorization", "")
         token = auth.removeprefix("Bearer ").strip()
         uid = TOKENS.get(token)
+        if uid in self.deleted_users:
+            uid = None
         path, params = request.url.path, request.url.params
 
         if path == "/auth/v1/user":
@@ -50,6 +54,13 @@ class FakeSupabase:
                 else httpx.Response(401, json={"message": "invalid JWT"})
         if uid is None:
             return httpx.Response(401, json={"message": "JWT expired"})
+
+        if path == "/rest/v1/rpc/delete_my_account":                         # 0002_delete_account.sql
+            if not self.has_delete_function:
+                return httpx.Response(404, json={"code": "PGRST202", "message": "Could not find the function"})
+            self.deleted_users.add(uid)
+            self.tables = {t: [r for r in rows if r["user_id"] != uid] for t, rows in self.tables.items()}
+            return httpx.Response(204)
 
         table = path.removeprefix("/rest/v1/")
         rows = self.tables[table]
@@ -220,6 +231,33 @@ def test_token_lookups_are_cached(client):
     for _ in range(3):
         client.get("/api/me/profile", headers=auth())
     assert FAKE.auth_calls == 1
+
+
+def test_delete_account_removes_only_the_callers_data(client):
+    for token in ("token-alice", "token-bob"):
+        save_profile(client, token)
+        assert client.post("/api/me/risk", json={}, headers=auth(token)).status_code == 200
+    assert client.delete("/api/me/account", headers=auth()).status_code == 204
+    assert FAKE.deleted_users == {ALICE}
+    for rows in FAKE.tables.values():
+        assert rows and {r["user_id"] for r in rows} == {BOB}
+    # The old token stops working at once, not when the 60-second token cache runs out.
+    assert client.get("/api/me/profile", headers=auth()).status_code == 401
+    assert client.get("/api/me/profile", headers=auth("token-bob")).status_code == 200
+
+
+def test_delete_account_needs_sign_in(client):
+    assert client.delete("/api/me/account").status_code == 401
+    assert client.delete("/api/me/account", headers=auth("bad-token")).status_code == 401
+    assert FAKE.deleted_users == set()
+
+
+def test_delete_account_without_the_database_function(client):
+    save_profile(client)
+    FAKE.has_delete_function = False
+    r = client.delete("/api/me/account", headers=auth())
+    assert r.status_code == 503 and "0002_delete_account.sql" in r.json()["detail"]
+    assert client.get("/api/me/profile", headers=auth()).status_code == 200   # nothing was deleted
 
 
 def test_accounts_disabled_returns_503(client):

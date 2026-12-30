@@ -311,7 +311,7 @@ function Models({ gains, range, f1 }: { gains: ReturnType<typeof improvements>; 
                     <td>{g.city}</td><td>{g.model}</td>
                     <td className="text-right">
                       <span className="num">{g.pct > 0 ? "+" : "−"}{Math.abs(Math.round(g.pct))}%</span>
-                      <span className="ml-2.5 inline-block h-1.5 w-[120px] overflow-hidden rounded-full bg-muted align-middle">
+                      <span className="ml-2.5 inline-block h-1.5 w-[120px] max-sm:hidden overflow-hidden rounded-full bg-muted align-middle">
                         <i className="block h-full bg-brand" style={{ width: `${Math.max(0, -g.pct) / maxGain * 100}%` }} />
                       </span>
                     </td>
@@ -369,7 +369,7 @@ function PrivacyFaq({ range }: { range: string }) {
   const checks = [
     ["Only you can see your data", "Your profile and history are protected so no one else can read them."],
     ["No account needed to browse", "Forecasts and city comparisons are free and public."],
-    ["Delete anytime", "Remove individual estimates from your history whenever you like."],
+    ["Delete anytime", "Remove single estimates, or your whole account with everything in it."],
   ];
   const faqs = [
     ["What is AQI?", "The Air Quality Index turns pollutant levels into one number from 0 to 500. Airware uses India's official CPCB scale, from Good to Severe."],

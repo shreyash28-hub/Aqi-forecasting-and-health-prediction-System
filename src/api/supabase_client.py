@@ -112,3 +112,15 @@ class SupabaseClient:
 
     def delete(self, user, table, **params):
         return self._request(user, "DELETE", table, params=params, prefer="return=representation")
+
+    # ------------------------------------------------------------------ account
+
+    def delete_account(self, user: AuthUser) -> None:
+        """Delete the signed-in user and, by cascade, their rows (supabase/migrations/0002_delete_account.sql)."""
+        try:
+            self._request(user, "POST", "rpc/delete_my_account", json={})
+        except SupabaseError as e:
+            if e.status == 404:
+                raise SupabaseError(503, "Account deletion isn't set up: run supabase/migrations/0002_delete_account.sql")
+            raise
+        self._users = {k: hit for k, hit in self._users.items() if hit[1].id != user.id}

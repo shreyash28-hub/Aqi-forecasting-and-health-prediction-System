@@ -10,7 +10,7 @@ const {
 
 // =========================================================================== CONTENT
 
-const LAST_UPDATED = "29 December 2026";
+const LAST_UPDATED = "30 December 2026";
 const LATEST_COMMIT = "f48b081 Match city AQI to CPCB";
 
 const AT_A_GLANCE = [
@@ -21,11 +21,12 @@ const AT_A_GLANCE = [
   ["Health-risk models", "Done", "Level (F1 0.873) and score (RMSE 0.198); primary + fallback variants"],
   ["FastAPI backend: public endpoints", "Done", "9 endpoints"],
   ["Supabase: database and sign-in", "Done", "Project created, tables and row-level security live and verified"],
-  ["Backend: sign-in, saved profile, history", "Done", "5 signed-in endpoints; 89 backend tests in total, run on GitHub at every push"],
+  ["Backend: sign-in, saved profile, history", "Done", "6 signed-in endpoints; 101 backend tests in total, run on GitHub at every push"],
   ["Live check with a real test user", "Done", "All 8 checks passed against the real Supabase project"],
   ["Frontend design (Airware)", "Done", "Landing page and dashboard designs approved; spec in docs/frontend_design.md"],
   ["Next.js frontend: landing + dashboard", "Done", "Built and connected to the live API; checked at 1280, 1536 and 1920 px"],
   ["Frontend: sign-in, profile, my risk, history, models", "Done", "Built on the live API; sign-in flow to be tested by you with a real account"],
+  ["Sign-in and accounts: Google, password reset, account page", "Waiting on you", "Built and tested against a local stand-in; Google sign-in and email to the public need the dashboard steps in docs/authentication.md"],
   ["Frontend: forecast page", "Done", "Measured 30 days into the 30-day forecast for AQI, PM2.5 and NO2; weekly summary; reliability; day-by-day table"],
   ["Hospital map", "Done", "Leaflet + OpenStreetMap; nearby hospitals with phone, address, directions; shown at High/Severe risk"],
   ["Live 2026 data: station download + daily AQI", "Done", "All 97 CPCB stations OpenAQ carries for the six cities, Feb 2025 to today; daily AQI within 4 points of CPCB on average"],
@@ -89,6 +90,8 @@ const DONE = [
       "Live end-to-end check with a real test user passed all 8 steps: save and read profile, run a prediction, list and read history, hidden without sign-in, delete, confirm deletion.",
       "SQL script supabase/migrations/0001_init.sql: profiles, saved_forecasts, risk_predictions, aqi_forecasts_cache, model_leaderboard.",
       "Row-level security: users only see and change their own profile and history; history can't be edited; public tables are read-only except for the backend.",
+      "Sign-in extended: Google sign-in, forgot password, resending the confirmation email, clear messages for expired links and existing accounts, and an Account page to change the password, sign out on all devices or delete the account with all its data.",
+      "Account deletion runs as a database function that can only delete the person calling it, so the API still needs no all-access key.",
       "Step-by-step setup guide (supabase/README.md) and .env.example; real keys stay in a git-ignored .env.",
     ],
   },
@@ -233,7 +236,8 @@ const HEALTH_RESULTS = [
 
 const REMAINING = [
   // [task, needs, notes]
-  ["Health models: move to real-world health data", "You", "Choose and share the dataset; then retrain and re-evaluate the health-risk models on it"],
+  ["Sign-in: dashboard setup", "You", "Create the Google sign-in keys and connect an email service (docs/authentication.md), then test with a real account"],
+  ["Health models: move to real-world health data", "You", "Datasets compared on 30 December 2026; best candidate is the NSS 75th round health survey. The private test is ready (scripts/nss_health_test.py) and waits for the survey files, which need a free portal account"],
   ["Air-quality assistant", "Later", "Removed from the site for now; to be rebuilt when you decide to return to it"],
   ["Live models: recheck the near-ties", "Me (March 2027)", "Rerun the comparison with two winters of data; settles AQI Lucknow and Hyderabad, PM2.5 Chennai and NO2 Delhi"],
   ["Deployment: keep an eye on it", "You", "Free Render plan sleeps after 15 min idle; the site then shows the last saved forecast, but risk estimates and signed-in pages wait a minute or two. Starter ($7/month) removes the wait"],
@@ -254,6 +258,7 @@ const IMPROVEMENTS = [
 
 const CHANGE_LOG = [
   // newest first: [date, summary]
+  ["30 Dec 2026", "Sign-in and accounts extended: Google sign-in, password reset, resending confirmation emails, clearer messages, and an Account page with password change, sign out everywhere and account deletion. Account-deletion script run and checked on the live database."],
   ["29 Dec 2026", "The scheduled job that pinged the API to keep it awake is turned off: it ran only a few times a day and has mostly failed since mid-December. Opening the site still wakes the API (45 seconds in a test), with the saved forecast shown meanwhile."],
   ["29 Dec 2026", "Backup copy of the live models in the repository renewed (it dated from October), and the README screenshot retaken."],
   ["29 Dec 2026", "City AQI now follows CPCB's own method, using every CPCB station in each city instead of 4: checked on 3,604 city-days, the average distance from CPCB's figure falls from 13.1 to 3.8 points (Delhi in winter: 37 to 6). Live models retested and retrained on the new data; approved and published."],

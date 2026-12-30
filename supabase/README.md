@@ -17,13 +17,16 @@ The database and sign-in for the website. The schema lives in
 3. Check **Table Editor**: you should see `profiles`, `saved_forecasts`, `risk_predictions`,
    `aqi_forecasts_cache` and `model_leaderboard`, each marked **RLS enabled**.
 
-The script is safe to run again if something fails halfway.
+4. Do the same with `supabase/migrations/0002_delete_account.sql` (lets users delete their own account).
+
+The scripts are safe to run again if something fails halfway.
 
 ## 3. Turn on email sign-in
 
 1. **Authentication → Sign In / Providers**: make sure **Email** is enabled.
 2. **Authentication → URL Configuration**: set **Site URL** to `http://localhost:3000`
    for now (change it to the Vercel URL at deployment).
+3. Google sign-in, email delivery and the other sign-in settings: `docs/authentication.md`.
 
 ## 4. Collect the keys
 

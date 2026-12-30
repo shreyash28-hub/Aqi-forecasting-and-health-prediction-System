@@ -1,4 +1,4 @@
-"""Signed-in user endpoints: saved profile, prediction runs and history.
+"""Signed-in user endpoints: saved profile, prediction runs, history and account deletion.
 
 Every request needs ``Authorization: Bearer <Supabase access token>`` (the frontend
 gets it from supabase-js after sign-in). Table access is made with that token, so
@@ -170,3 +170,11 @@ def delete_history_run(request: Request, forecast_id: UUID, user: AuthUser = Dep
     deleted = _db(_supabase(request).delete, user, "saved_forecasts", id=f"eq.{forecast_id}")
     if not deleted:
         raise HTTPException(404, "Run not found")
+
+
+# ---------------------------------------------------------------------------- account
+
+@router.delete("/account", status_code=204)
+def delete_account(request: Request, user: AuthUser = Depends(current_user)):
+    """Permanently delete the user's account, profile and history."""
+    _db(_supabase(request).delete_account, user)

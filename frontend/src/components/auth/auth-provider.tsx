@@ -2,12 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { endRecovery } from "@/lib/auth-redirect";
 import { authConfigured, supabase } from "@/lib/supabase";
 
 interface AuthState {
   session: Session | null;
   /** True until the stored session has been read on first load. */
   loading: boolean;
+  /** Signs out on this device only. */
   signOut: () => Promise<void>;
 }
 
@@ -26,7 +28,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    if (authConfigured) await supabase().auth.signOut();
+    endRecovery();
+    if (authConfigured) await supabase().auth.signOut({ scope: "local" });
   }, []);
 
   return <AuthContext.Provider value={{ session, loading, signOut }}>{children}</AuthContext.Provider>;

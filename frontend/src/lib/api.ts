@@ -340,5 +340,7 @@ export function meApi(token: string) {
     history: (limit = 50, signal?: AbortSignal) => request<HistoryItem[]>(`/api/me/history?limit=${limit}`, { headers: auth, signal }),
     historyRun: (id: string, signal?: AbortSignal) => request<HistoryDetail>(`/api/me/history/${encodeURIComponent(id)}`, { headers: auth, signal }),
     deleteRun: (id: string) => request<void>(`/api/me/history/${encodeURIComponent(id)}`, { method: "DELETE", headers: auth }),
+    /** Permanently deletes the account with its profile and history. */
+    deleteAccount: () => request<void>("/api/me/account", { method: "DELETE", headers: auth }),
   };
 }

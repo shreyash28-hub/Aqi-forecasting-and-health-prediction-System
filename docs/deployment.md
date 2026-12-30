@@ -53,6 +53,7 @@ dashboard.
 2. Supabase > Authentication > URL Configuration: **Site URL** = the Vercel address, and add
    `https://<your-site>/**` to **Redirect URLs**, so sign-up confirmation links lead back to
    the live site.
+3. Google sign-in, email delivery and account deletion: `docs/authentication.md`.
 
 ## Release only when the tests pass
 
