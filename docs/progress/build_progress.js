@@ -25,8 +25,9 @@ const AT_A_GLANCE = [
   ["Live check with a real test user", "Done", "All 8 checks passed against the real Supabase project"],
   ["Frontend design (Airware)", "Done", "Landing page and dashboard designs approved; spec in docs/frontend_design.md"],
   ["Next.js frontend: landing + dashboard", "Done", "Built and connected to the live API; checked at 1280, 1536 and 1920 px"],
+  ["Phone and tablet header", "Done", "Menu button below 1024 px on every page with the site header; checked at 360, 375, 768 and 1024 px, light and dark, by keyboard"],
   ["Frontend: sign-in, profile, my risk, history, models", "Done", "Built on the live API; sign-in flow to be tested by you with a real account"],
-  ["Sign-in and accounts: Google, password reset, account page", "Waiting on you", "Built and tested against a local stand-in; Google sign-in and email to the public need the dashboard steps in docs/authentication.md"],
+  ["Sign-in and accounts: Google, password reset, account page", "Waiting on you", "Live; Google sign-in tested with a real account. Email sign-up and password reset for the public still need an email service (docs/authentication.md)"],
   ["Frontend: forecast page", "Done", "Measured 30 days into the 30-day forecast for AQI, PM2.5 and NO2; weekly summary; reliability; day-by-day table"],
   ["Hospital map", "Done", "Leaflet + OpenStreetMap; nearby hospitals with phone, address, directions; shown at High/Severe risk"],
   ["Live 2026 data: station download + daily AQI", "Done", "All 97 CPCB stations OpenAQ carries for the six cities, Feb 2025 to today; daily AQI within 4 points of CPCB on average"],
@@ -236,11 +237,12 @@ const HEALTH_RESULTS = [
 
 const REMAINING = [
   // [task, needs, notes]
-  ["Sign-in: dashboard setup", "You", "Create the Google sign-in keys and connect an email service (docs/authentication.md), then test with a real account"],
+  ["Sign-in: email service", "You", "Connect an email service in Supabase and set the minimum password length to 8 (docs/authentication.md), then test sign-up and password reset by email"],
   ["Health models: move to real-world health data", "You", "Datasets compared on 30 December 2026; best candidate is the NSS 75th round health survey. The private test is ready (scripts/nss_health_test.py) and waits for the survey files, which need a free portal account"],
   ["Air-quality assistant", "Later", "Removed from the site for now; to be rebuilt when you decide to return to it"],
   ["Live models: recheck the near-ties", "Me (March 2027)", "Rerun the comparison with two winters of data; settles AQI Lucknow and Hyderabad, PM2.5 Chennai and NO2 Delhi"],
   ["Deployment: keep an eye on it", "You", "Free Render plan sleeps after 15 min idle; the site then shows the last saved forecast, but risk estimates and signed-in pages wait a minute or two. Starter ($7/month) removes the wait"],
+  ["Phone layout of page content", "Me", "Pages no longer scroll sideways, but some panels are cramped below about 600 px: the city buttons in the landing preview are cut off and the hospital map controls wrap badly"],
   ["Frontend redesign", "Your references", "Current look judged too generic; waiting for website references to restyle the real site"],
 ];
 
@@ -258,6 +260,9 @@ const IMPROVEMENTS = [
 
 const CHANGE_LOG = [
   // newest first: [date, summary]
+  ["30 Dec 2026", "Google sign-in is live and tested with a real account; the sign-in tab now says that it also creates an account."],
+  ["30 Dec 2026", "Privacy policy page written: what is stored and why, who can see it, location use, and how to delete everything. Linked from the footers and the sign-up form."],
+  ["30 Dec 2026", "Phone and tablet header: below 1024 px the page links move into a menu button, and the footer stacks. No sideways scrolling at 360, 375 and 768 px on the public pages; 1280 to 1920 px unchanged."],
   ["30 Dec 2026", "Sign-in and accounts extended: Google sign-in, password reset, resending confirmation emails, clearer messages, and an Account page with password change, sign out everywhere and account deletion. Account-deletion script run and checked on the live database."],
   ["29 Dec 2026", "The scheduled job that pinged the API to keep it awake is turned off: it ran only a few times a day and has mostly failed since mid-December. Opening the site still wakes the API (45 seconds in a test), with the saved forecast shown meanwhile."],
   ["29 Dec 2026", "Backup copy of the live models in the repository renewed (it dated from October), and the README screenshot retaken."],

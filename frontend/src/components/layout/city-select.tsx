@@ -9,9 +9,9 @@ export function CitySelect({ city, onChange }: { city: string; onChange: (city: 
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Select city"
-        className="flex h-9 min-w-40 items-center justify-between gap-2 rounded-[7px] border border-border-strong bg-card px-3 text-sm font-medium hover:bg-muted"
+        className="flex h-9 items-center justify-between gap-2 rounded-[7px] border border-border-strong bg-card px-3 text-sm font-medium hover:bg-muted sm:min-w-40"
       >
-        <span className="flex items-center gap-2"><MapPin className="size-4 text-muted-foreground" aria-hidden />{city}</span>
+        <span className="flex items-center gap-2"><MapPin className="size-4 text-muted-foreground max-sm:hidden" aria-hidden />{city}</span>
         <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
